@@ -57,6 +57,8 @@ When a change has user-facing documentation, include a canonical tasknotes.dev l
 
 ## Removed
 
+- TaskNotes no longer writes `dateModified` (or any modified timestamp) to task frontmatter, and the "Date modified" property mapping is removed from Task Properties settings. The modified time shown on task cards and in the edit dialog, and used for sorting, filtering, statistics and the API, is now the note's file modification time. Existing `dateModified` lines in notes are left as they are and are no longer read; a saved mapping for the field is dropped from settings on load. See [Property types](https://tasknotes.dev/settings/property-types-reference/#modified-time).
+
 ## Fixed
 
 - (#2428) Fixed Italian `entro le` deadlines, masculine/feminine scheduled-date expressions and recurring accented weekdays (Monday through Friday).

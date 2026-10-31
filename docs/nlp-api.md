@@ -67,8 +67,7 @@ Example response (shape):
       "tags": ["123"],
       "contexts": ["work"],
       "due": "2026-02-22",
-      "dateCreated": "2026-02-22T09:00:00.000Z",
-      "dateModified": "2026-02-22T09:00:00.000Z"
+      "dateCreated": "2026-02-22T09:00:00.000Z"
     }
   }
 }
