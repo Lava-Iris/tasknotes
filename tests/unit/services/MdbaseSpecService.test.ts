@@ -440,10 +440,9 @@ describe("MdbaseSpecService", () => {
 			expect(block).toContain("generated: now");
 		});
 
-		it("should define dateModified as datetime", () => {
-			const block = getFieldBlock(fm, "dateModified");
-			expect(block).toContain("type: datetime");
-			expect(block).toContain("generated: now_on_write");
+		it("should not define a dateModified field", () => {
+			expect(getFieldBlock(fm, "dateModified")).toBeUndefined();
+			expect(fm).not.toContain("now_on_write");
 		});
 
 		it("should define recurrence as string", () => {

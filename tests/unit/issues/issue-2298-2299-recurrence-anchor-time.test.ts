@@ -16,7 +16,7 @@ function complete(recurrence: string, extra: Partial<TaskInfo> = {}, date = "202
 			archived: false, recurrence, recurrence_anchor: "completion", ...extra,
 		},
 		targetDate: new Date(`${date}T00:00:00Z`),
-		currentTimestamp: `${date}T12:00:00Z`, maintainDueDateOffsetInRecurring: true,
+		maintainDueDateOffsetInRecurring: true,
 	});
 }
 

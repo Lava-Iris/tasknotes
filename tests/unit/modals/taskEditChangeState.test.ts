@@ -167,7 +167,7 @@ describe("taskEditChangeState", () => {
 		expect((result.changes as Record<string, unknown>).customFrontmatter).toEqual({
 			review: "new",
 		});
-		expect(result.changes.dateModified).toEqual(expect.any(String));
+		expect(result.changes).not.toHaveProperty("dateModified");
 		expect(result.blockingUpdates).toEqual({ added: [], removed: [], raw: {} });
 		expect(result.unresolvedBlockingEntries).toEqual([]);
 	});
@@ -219,7 +219,7 @@ describe("taskEditChangeState", () => {
 		expect(result.changes.complete_instances).toEqual([]);
 		expect(result.changes.skipped_instances).toEqual(["2026-05-17"]);
 		expect(result.changes.scheduled).toEqual(expect.any(String));
-		expect(result.changes.dateModified).toEqual(expect.any(String));
+		expect(result.changes).not.toHaveProperty("dateModified");
 	});
 
 	it("builds completed recurring instance changes that clear skipped state", () => {
@@ -248,6 +248,6 @@ describe("taskEditChangeState", () => {
 		expect(result.changes.complete_instances).toEqual(["2026-05-17"]);
 		expect(result.changes.skipped_instances).toEqual([]);
 		expect(result.changes.scheduled).toEqual(expect.any(String));
-		expect(result.changes.dateModified).toEqual(expect.any(String));
+		expect(result.changes).not.toHaveProperty("dateModified");
 	});
 });

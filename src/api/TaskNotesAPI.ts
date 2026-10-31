@@ -7,6 +7,7 @@ import {
 	type TaskNotesModelConfig,
 	type TaskValidationResult,
 } from "@tasknotes/model";
+import { toModelFieldMapping } from "../core/fieldMapping";
 import type TaskNotesPlugin from "../main";
 import { NaturalLanguageParser, type ParsedTaskData } from "../services/NaturalLanguageParser";
 import type {
@@ -290,8 +291,8 @@ const CORE_FIELD_DEFINITIONS: ReadonlyArray<
 		id: "dateModified",
 		label: "Date modified",
 		valueType: "datetime",
-		source: "model",
-		writable: true,
+		source: "file",
+		writable: false,
 	},
 	{
 		id: "reminders",
@@ -373,7 +374,6 @@ const FIELD_MAPPING_KEY_BY_FIELD_ID: Partial<
 	timeEstimate: "timeEstimate",
 	timeEntries: "timeEntries",
 	dateCreated: "dateCreated",
-	dateModified: "dateModified",
 	reminders: "reminders",
 	blockedBy: "blockedBy",
 	sortOrder: "sortOrder",
@@ -590,7 +590,7 @@ const RUNTIME_FILTER_PROPERTY_DEFINITIONS: readonly RuntimeFilterPropertyDefinit
 		"Modified date",
 		"date",
 		"datetime",
-		"model",
+		"file",
 		{
 			aliases: ["dateModified", "file.mtime"],
 		}
@@ -974,8 +974,8 @@ export class TaskNotesAPI implements TaskNotesRuntimeApiV1 {
 
 	private getModelConfig(): Readonly<TaskNotesModelConfig> {
 		const settings = this.plugin.settings;
-		return resolveModelConfig({
-			fieldMapping: settings.fieldMapping,
+		const config = resolveModelConfig({
+			fieldMapping: toModelFieldMapping(settings.fieldMapping),
 			statuses: settings.customStatuses,
 			priorities: settings.customPriorities,
 			defaults: {
@@ -1002,6 +1002,7 @@ export class TaskNotesAPI implements TaskNotesRuntimeApiV1 {
 				defaultSessionDescription: "",
 			},
 		});
+		return { ...config, fieldMapping: toModelFieldMapping(config.fieldMapping) };
 	}
 
 	private validateTask(task: Partial<TaskInfo>): TaskValidationResult {

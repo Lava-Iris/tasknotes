@@ -97,7 +97,6 @@ export function buildCurrentNoteConversionTaskInfo({
 			(mappedFrontmatter
 				? frontmatterString(mappedFrontmatter.dateCreated)
 				: frontmatterString(frontmatter.dateCreated)) || now,
-		dateModified: now,
 		details: extractMarkdownBodyAfterFrontmatter(content),
 	};
 }

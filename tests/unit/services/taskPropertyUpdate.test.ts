@@ -23,21 +23,19 @@ describe("taskPropertyUpdate", () => {
 			freshTask: createTask({ status: "open" }),
 			property: "status",
 			value: true,
-			currentTimestamp: "2026-05-19T06:40:00+10:00",
 			currentDateString: "2026-05-19",
 			normalizeStatusValue: (value) => (value === true ? "done" : String(value)),
 			isCompletedStatus: (status) => status === "done",
 		});
 
 		expect(plan.normalizedValue).toBe("done");
-		expect(plan.dateModified).toBe("2026-05-19T06:40:00+10:00");
 		expect(plan.updatedTask).toEqual(
 			expect.objectContaining({
 				status: "done",
 				completedDate: "2026-05-19",
-				dateModified: "2026-05-19T06:40:00+10:00",
 			})
 		);
+		expect(plan.updatedTask).not.toHaveProperty("dateModified");
 	});
 
 	it("does not derive completedDate for recurring status updates", () => {
@@ -45,7 +43,6 @@ describe("taskPropertyUpdate", () => {
 			freshTask: createTask({ recurrence: "FREQ=DAILY" }),
 			property: "status",
 			value: "done",
-			currentTimestamp: "2026-05-19T06:40:00+10:00",
 			currentDateString: "2026-05-19",
 			normalizeStatusValue: String,
 			isCompletedStatus: (status) => status === "done",
@@ -66,8 +63,6 @@ describe("taskPropertyUpdate", () => {
 			normalizedValue: normalizeBlockedByValue([
 				{ uid: "Project/Existing Task.md", reltype: "FINISHTOSTART" },
 			]),
-			dateModified: "2026-05-19T06:40:00+10:00",
-			dateModifiedField: "dateModified",
 			completedDateField: "completedDate",
 			isRecurring: false,
 			normalizeStatusValue: String,
@@ -78,7 +73,7 @@ describe("taskPropertyUpdate", () => {
 		expect(frontmatter.blockedBy).toEqual([
 			{ uid: "[[Project/Existing Task.md]]", reltype: "FINISHTOSTART" },
 		]);
-		expect(frontmatter.dateModified).toBe("2026-05-19T06:40:00+10:00");
+		expect(frontmatter).not.toHaveProperty("dateModified");
 	});
 
 	it("removes empty dates and empty dependency lists from frontmatter", () => {
@@ -93,8 +88,6 @@ describe("taskPropertyUpdate", () => {
 			fieldName: "due",
 			rawValue: undefined,
 			normalizedValue: undefined,
-			dateModified: "2026-05-19T06:40:00+10:00",
-			dateModifiedField: "dateModified",
 			completedDateField: "completedDate",
 			isRecurring: false,
 			normalizeStatusValue: String,
@@ -108,8 +101,6 @@ describe("taskPropertyUpdate", () => {
 			fieldName: "blockedBy",
 			rawValue: undefined,
 			normalizedValue: undefined,
-			dateModified: "2026-05-19T06:41:00+10:00",
-			dateModifiedField: "dateModified",
 			completedDateField: "completedDate",
 			isRecurring: false,
 			normalizeStatusValue: String,
@@ -119,7 +110,7 @@ describe("taskPropertyUpdate", () => {
 
 		expect(frontmatter).not.toHaveProperty("due");
 		expect(frontmatter).not.toHaveProperty("blockedBy");
-		expect(frontmatter.dateModified).toBe("2026-05-19T06:41:00+10:00");
+		expect(frontmatter).not.toHaveProperty("dateModified");
 	});
 
 	it("coerces boolean-like statuses and updates completedDate frontmatter", () => {
@@ -131,8 +122,6 @@ describe("taskPropertyUpdate", () => {
 			fieldName: "status",
 			rawValue: true,
 			normalizedValue: "true",
-			dateModified: "2026-05-19T06:40:00+10:00",
-			dateModifiedField: "dateModified",
 			completedDateField: "completedDate",
 			isRecurring: false,
 			normalizeStatusValue: String,
@@ -142,7 +131,7 @@ describe("taskPropertyUpdate", () => {
 
 		expect(frontmatter.status).toBe(true);
 		expect(frontmatter.completedDate).toBe("2026-05-19");
-		expect(frontmatter.dateModified).toBe("2026-05-19T06:40:00+10:00");
+		expect(frontmatter).not.toHaveProperty("dateModified");
 	});
 
 	it("refuses to write invalid frontmatter field names", () => {
@@ -155,8 +144,6 @@ describe("taskPropertyUpdate", () => {
 				fieldName: "",
 				rawValue: "high",
 				normalizedValue: "high",
-				dateModified: "2026-05-19T06:40:00+10:00",
-				dateModifiedField: "dateModified",
 				completedDateField: "completedDate",
 				isRecurring: false,
 				normalizeStatusValue: String,

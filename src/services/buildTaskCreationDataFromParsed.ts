@@ -19,7 +19,6 @@ export function buildTaskCreationDataFromParsed(
 		status: parsed.status || plugin.settings.defaultTaskStatus,
 		priority: parsed.priority || plugin.settings.defaultTaskPriority,
 		dateCreated: now,
-		dateModified: now,
 	};
 
 	if (options.creationContext) {

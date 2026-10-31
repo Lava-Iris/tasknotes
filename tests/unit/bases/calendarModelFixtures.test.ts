@@ -179,12 +179,16 @@ describe.each(calendarFixtures)("model calendar contract: $name", (fixture) => {
 				fixture.input.timezone,
 				{ now: fixture.input.now, confirmClearInstances: confirm }
 			);
+			// The shared fixtures still stamp the model's dateModified role; TaskNotes never writes it.
 			expect(patch).toEqual(
-				edit.expectedFrontmatterPatch.map((op) => ({
-					...op,
-					field: mappedFields.get(op.field) ?? op.field,
-				}))
+				edit.expectedFrontmatterPatch
+					.filter((op) => op.field !== "dateModified")
+					.map((op) => ({
+						...op,
+						field: mappedFields.get(op.field) ?? op.field,
+					}))
 			);
+			expect(patch.map((op) => op.field)).not.toContain("dateModified");
 			expect(write).toHaveBeenCalledTimes(1);
 			expect(updateCache).toHaveBeenCalledWith(freshTask.path, result);
 			expect(emit).toHaveBeenCalledTimes(1);

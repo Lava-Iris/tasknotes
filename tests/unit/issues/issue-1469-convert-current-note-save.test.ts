@@ -97,12 +97,7 @@ describe("Issue #1469: convert current note to task save", () => {
 
 		await modal.handleSave();
 
-		expect(plugin.taskService.updateTask).toHaveBeenCalledWith(
-			task,
-			expect.objectContaining({
-				dateModified: expect.any(String),
-			})
-		);
+		expect(plugin.taskService.updateTask).toHaveBeenCalledWith(task, {});
 		expect(onTaskUpdated).toHaveBeenCalledWith(
 			expect.objectContaining({
 				title: task.title,

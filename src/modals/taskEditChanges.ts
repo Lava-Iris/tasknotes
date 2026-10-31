@@ -1,6 +1,5 @@
 import { Reminder, TaskDependency, TaskInfo } from "../types";
 import { HideIdentifyingTagsMode, UserMappedField } from "../types/settings";
-import { getCurrentTimestamp } from "../utils/dateUtils";
 import { updateToNextScheduledOccurrence, sanitizeTags, updateDTSTARTInRecurrenceRule } from "../utils/helpers";
 import { parseLinkToPath } from "../utils/linkUtils";
 import { splitListPreservingLinksAndQuotes } from "../utils/stringSplit";
@@ -196,10 +195,6 @@ export function buildTaskEditChanges(input: TaskEditChangeInput): TaskEditChange
 	);
 	if (Object.keys(userFieldsChanges).length > 0) {
 		(changes as Record<string, unknown>).customFrontmatter = userFieldsChanges;
-	}
-
-	if (Object.keys(changes).length > 0) {
-		changes.dateModified = getCurrentTimestamp();
 	}
 
 	return {

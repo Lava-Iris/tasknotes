@@ -68,7 +68,6 @@ describe("current note conversion planning", () => {
 			timeEstimate: 45,
 			recurrence: "FREQ=DAILY",
 			dateCreated: "2026-05-18T10:00:00+10:00",
-			dateModified: "2026-05-19T09:20:00+10:00",
 			details: "Existing note body",
 		});
 	});

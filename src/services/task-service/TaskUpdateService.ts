@@ -8,7 +8,7 @@ import {
 	isTitleRepresentedByFilename,
 	sanitizeForFilename,
 } from "../../utils/filenameGenerator";
-import { getCurrentDateString, getCurrentTimestamp } from "../../utils/dateUtils";
+import { getCurrentDateString } from "../../utils/dateUtils";
 import {
 	applyTaskUpdateFrontmatterChange,
 	buildTaskUpdateRecurrenceUpdates,
@@ -143,7 +143,6 @@ export class TaskUpdateService {
 			let recurrenceUpdates: Partial<TaskInfo> = {};
 			const normalizedDetails = normalizeTaskUpdateDetails(taskUpdates);
 			let finalTags: string[] | undefined;
-			const dateModified = getCurrentTimestamp();
 			const currentDateString =
 				taskUpdates.status !== undefined ? getCurrentDateString() : "";
 
@@ -182,7 +181,6 @@ export class TaskUpdateService {
 					originalTask,
 					updates: taskUpdates,
 					recurrenceUpdates,
-					dateModified,
 					fieldMapper: runtime.fieldMapper,
 					taskIdentification: {
 						method: runtime.settings.taskIdentificationMethod,
@@ -227,7 +225,6 @@ export class TaskUpdateService {
 				updates: taskUpdates,
 				recurrenceUpdates,
 				newPath,
-				dateModified,
 				currentDateString,
 				normalizedDetails,
 				finalTags,

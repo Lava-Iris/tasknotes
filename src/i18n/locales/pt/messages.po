@@ -4235,11 +4235,6 @@ msgctxt "settings.taskProperties.properties.dateCreated.name"
 msgid "Date created"
 msgstr "Data de Criação"
 
-#: src/settings/tabs/taskPropertiesTab.ts
-msgctxt "settings.taskProperties.properties.dateModified.name"
-msgid "Date modified"
-msgstr "Data de Modificação"
-
 #: src/i18n/messages.ts
 msgctxt "views.basesCalendar.settings.groups.dateNavigation"
 msgid "Date navigation"
@@ -12719,11 +12714,6 @@ msgstr "Duração do temporizador"
 msgctxt "settings.integrations.calendarSubscriptions.filenameFormat.options.timestamp"
 msgid "Timestamp"
 msgstr "Carimbo de data/hora"
-
-#: src/settings/tabs/taskPropertiesTab.ts
-msgctxt "settings.taskProperties.properties.dateModified.description"
-msgid "Timestamp of the last change to the task. Automatically updated when any task property changes."
-msgstr "Carimbo de data/hora da última alteração na tarefa. Atualizado automaticamente quando qualquer propriedade da tarefa muda."
 
 #: src/settings/tabs/taskPropertiesTab.ts
 msgctxt "settings.taskProperties.properties.dateCreated.description"

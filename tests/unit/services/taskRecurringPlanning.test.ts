@@ -64,7 +64,6 @@ describe("taskRecurringPlanning", () => {
 				skipped_instances: ["2026-05-18", "2026-05-19"],
 			}),
 			targetDate: new Date("2026-05-19T12:00:00.000Z"),
-			currentTimestamp: "2026-05-19T07:15:00+10:00",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -74,7 +73,7 @@ describe("taskRecurringPlanning", () => {
 		expect(plan.updatedTask.skipped_instances).toEqual(["2026-05-18"]);
 		expect(plan.updatedTask.recurrence).toBe("DTSTART:20260519;FREQ=DAILY");
 		expect(plan.updatedTask.scheduled).toBe("2026-05-20");
-		expect(plan.updatedTask.dateModified).toBe("2026-05-19T07:15:00+10:00");
+		expect(plan.updatedTask).not.toHaveProperty("dateModified");
 	});
 
 	it("builds an uncomplete plan that removes completed and skipped state for the date", () => {
@@ -84,7 +83,6 @@ describe("taskRecurringPlanning", () => {
 				skipped_instances: ["2026-05-19"],
 			}),
 			targetDate: new Date("2026-05-19T12:00:00.000Z"),
-			currentTimestamp: "2026-05-19T07:15:00+10:00",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -100,7 +98,6 @@ describe("taskRecurringPlanning", () => {
 				recurrence_anchor: "completion",
 			}),
 			targetDate: new Date("2026-05-19T12:00:00.000Z"),
-			currentTimestamp: "2026-05-19T07:15:00+10:00",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -113,7 +110,6 @@ describe("taskRecurringPlanning", () => {
 				skipped_instances: ["2026-05-19"],
 			}),
 			targetDate: new Date("2026-05-19T12:00:00.000Z"),
-			currentTimestamp: "2026-05-19T07:15:00+10:00",
 			maintainDueDateOffsetInRecurring: true,
 		});
 		const frontmatter: Record<string, unknown> = {
@@ -126,7 +122,6 @@ describe("taskRecurringPlanning", () => {
 			frontmatter,
 			completeInstancesField: "completeInstances",
 			skippedInstancesField: "skippedInstances",
-			dateModifiedField: "dateModified",
 			scheduledField: "scheduled",
 			dueField: "due",
 			recurrenceField: "recurrence",
@@ -137,7 +132,7 @@ describe("taskRecurringPlanning", () => {
 		expect(frontmatter.skippedInstances).toEqual([]);
 		expect(frontmatter.recurrence).toBe("DTSTART:20260519;FREQ=DAILY");
 		expect(frontmatter.scheduled).toBe("2026-05-20");
-		expect(frontmatter.dateModified).toBe("2026-05-19T07:15:00+10:00");
+		expect(frontmatter).not.toHaveProperty("dateModified");
 	});
 
 	it("builds a skipped plan that adds skipped state, removes completed state, and advances schedule", () => {
@@ -147,7 +142,6 @@ describe("taskRecurringPlanning", () => {
 				skipped_instances: ["2026-05-18"],
 			}),
 			targetDate: new Date("2026-05-19T12:00:00.000Z"),
-			currentTimestamp: "2026-05-19T07:15:00+10:00",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -156,7 +150,7 @@ describe("taskRecurringPlanning", () => {
 		expect(plan.updatedTask.skipped_instances).toEqual(["2026-05-18", "2026-05-19"]);
 		expect(plan.updatedTask.complete_instances).toEqual([]);
 		expect(plan.updatedTask.scheduled).toBe("2026-05-20");
-		expect(plan.updatedTask.dateModified).toBe("2026-05-19T07:15:00+10:00");
+		expect(plan.updatedTask).not.toHaveProperty("dateModified");
 	});
 
 	it("builds an unskip plan that removes the skipped date", () => {
@@ -165,7 +159,6 @@ describe("taskRecurringPlanning", () => {
 				skipped_instances: ["2026-05-18", "2026-05-19"],
 			}),
 			targetDate: new Date("2026-05-19T12:00:00.000Z"),
-			currentTimestamp: "2026-05-19T07:15:00+10:00",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -179,7 +172,6 @@ describe("taskRecurringPlanning", () => {
 				complete_instances: ["2026-05-19"],
 			}),
 			targetDate: new Date("2026-05-19T12:00:00.000Z"),
-			currentTimestamp: "2026-05-19T07:15:00+10:00",
 			maintainDueDateOffsetInRecurring: true,
 		});
 		const frontmatter: Record<string, unknown> = {
@@ -191,7 +183,6 @@ describe("taskRecurringPlanning", () => {
 			frontmatter,
 			skippedField: "skippedInstances",
 			completeField: "completeInstances",
-			dateModifiedField: "dateModified",
 			scheduledField: "scheduled",
 			dueField: "due",
 			plan,
@@ -200,7 +191,7 @@ describe("taskRecurringPlanning", () => {
 		expect(frontmatter.skippedInstances).toEqual(["2026-05-19"]);
 		expect(frontmatter.completeInstances).toEqual([]);
 		expect(frontmatter.scheduled).toBe("2026-05-20");
-		expect(frontmatter.dateModified).toBe("2026-05-19T07:15:00+10:00");
+		expect(frontmatter).not.toHaveProperty("dateModified");
 	});
 
 	describe("Google Calendar occurrences moved before their series date", () => {
@@ -212,7 +203,6 @@ describe("taskRecurringPlanning", () => {
 			const plan = buildRecurringTaskCompletePlan({
 				freshTask: createMovedWeeklyTask(),
 				targetDate: new Date("2026-04-10T12:00:00.000Z"),
-				currentTimestamp: "2026-04-10T12:30:00.000Z",
 				maintainDueDateOffsetInRecurring: true,
 			});
 
@@ -227,7 +217,6 @@ describe("taskRecurringPlanning", () => {
 			const plan = buildRecurringTaskSkippedPlan({
 				freshTask: createMovedWeeklyTask(),
 				targetDate: new Date("2026-04-10T12:00:00.000Z"),
-				currentTimestamp: "2026-04-10T12:30:00.000Z",
 				maintainDueDateOffsetInRecurring: true,
 			});
 
@@ -244,19 +233,16 @@ describe("taskRecurringPlanning", () => {
 					recurrence: "DTSTART:20260409;FREQ=DAILY",
 				}),
 				targetDate: new Date("2026-04-10T12:00:00.000Z"),
-				currentTimestamp: "2026-04-10T12:30:00.000Z",
 				maintainDueDateOffsetInRecurring: true,
 			});
 			const interveningPlan = buildRecurringTaskCompletePlan({
 				freshTask: movedPlan.updatedTask,
 				targetDate: new Date("2026-04-11T12:00:00.000Z"),
-				currentTimestamp: "2026-04-11T12:30:00.000Z",
 				maintainDueDateOffsetInRecurring: true,
 			});
 			const beforeReplacedDatePlan = buildRecurringTaskCompletePlan({
 				freshTask: interveningPlan.updatedTask,
 				targetDate: new Date("2026-04-12T12:00:00.000Z"),
-				currentTimestamp: "2026-04-12T12:30:00.000Z",
 				maintainDueDateOffsetInRecurring: true,
 			});
 
@@ -278,13 +264,11 @@ describe("taskRecurringPlanning", () => {
 			const completePlan = buildRecurringTaskCompletePlan({
 				freshTask: createMovedWeeklyTask({ complete_instances: ["2026-04-10"] }),
 				targetDate: new Date("2026-04-10T12:00:00.000Z"),
-				currentTimestamp: "2026-04-10T12:30:00.000Z",
 				maintainDueDateOffsetInRecurring: true,
 			});
 			const skipPlan = buildRecurringTaskSkippedPlan({
 				freshTask: createMovedWeeklyTask({ skipped_instances: ["2026-04-10"] }),
 				targetDate: new Date("2026-04-10T12:00:00.000Z"),
-				currentTimestamp: "2026-04-10T12:30:00.000Z",
 				maintainDueDateOffsetInRecurring: true,
 			});
 
@@ -305,7 +289,6 @@ describe("taskRecurringPlanning", () => {
 			const plan = buildRecurringTaskCompletePlan({
 				freshTask: createMovedWeeklyTask({ due: "2026-04-12" }),
 				targetDate: new Date("2026-04-10T12:00:00.000Z"),
-				currentTimestamp: "2026-04-10T12:30:00.000Z",
 				maintainDueDateOffsetInRecurring: true,
 			});
 
@@ -317,7 +300,6 @@ describe("taskRecurringPlanning", () => {
 			const plan = buildRecurringTaskCompletePlan({
 				freshTask: createMovedWeeklyTask({ scheduled: "2026-04-15" }),
 				targetDate: new Date("2026-04-15T12:00:00.000Z"),
-				currentTimestamp: "2026-04-15T12:30:00.000Z",
 				maintainDueDateOffsetInRecurring: true,
 			});
 
@@ -333,7 +315,6 @@ describe("taskRecurringPlanning", () => {
 			};
 			const input = {
 				targetDate: new Date("2026-04-10T12:00:00.000Z"),
-				currentTimestamp: "2026-04-10T12:30:00.000Z",
 				maintainDueDateOffsetInRecurring: true,
 			};
 

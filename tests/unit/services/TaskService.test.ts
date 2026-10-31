@@ -148,7 +148,7 @@ describe('TaskService', () => {
       });
       expect(taskInfo.path).toMatch(/test-task\.md$/);
       expect(taskInfo.dateCreated).toBe('2025-01-01T12:00:00Z');
-      expect(taskInfo.dateModified).toBe('2025-01-01T12:00:00Z');
+      expect(getLastCreatedFrontmatter()).not.toHaveProperty('dateModified');
     });
 
     it('should preserve wikilinks in the task title while keeping the filename safe (#1733)', async () => {
@@ -819,10 +819,15 @@ describe('TaskService', () => {
     });
 
     it('should update a single property', async () => {
+      const written: Record<string, unknown> = {};
+      mockPlugin.app.fileManager.processFrontMatter.mockImplementation(async (_file: any, fn: any) =>
+        fn(written)
+      );
       const result = await taskService.updateProperty(task, 'priority', 'high');
 
       expect(result.priority).toBe('high');
-      expect(result.dateModified).toBe('2025-01-01T12:00:00Z');
+      expect(written.priority).toBe('high');
+      expect(written).not.toHaveProperty('dateModified');
     });
 
     it('should handle status updates with completion date for non-recurring tasks', async () => {
@@ -1433,10 +1438,15 @@ describe('TaskService', () => {
         status: 'in-progress'
       };
 
-      const result = await taskService.updateTask(task, updates);
+      const written: Record<string, unknown> = {};
+      mockPlugin.app.fileManager.processFrontMatter.mockImplementation(async (_file: any, fn: any) =>
+        fn(written)
+      );
+      const result = await taskService.updateTask(task, { ...updates, dateModified: 'caller-value' });
 
       expect(result).toMatchObject(updates);
-      expect(result.dateModified).toBe('2025-01-01T12:00:00Z');
+      expect(written).toMatchObject({ priority: 'high', status: 'in-progress' });
+      expect(written).not.toHaveProperty('dateModified');
     });
 
     it('should handle completion date for status changes', async () => {

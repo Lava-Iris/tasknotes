@@ -4233,11 +4233,6 @@ msgctxt "settings.taskProperties.properties.dateCreated.name"
 msgid "Date created"
 msgstr "创建日期"
 
-#: src/settings/tabs/taskPropertiesTab.ts
-msgctxt "settings.taskProperties.properties.dateModified.name"
-msgid "Date modified"
-msgstr "修改日期"
-
 #: src/i18n/messages.ts
 msgctxt "views.basesCalendar.settings.groups.dateNavigation"
 msgid "Date navigation"
@@ -12717,11 +12712,6 @@ msgstr "计时器时长"
 msgctxt "settings.integrations.calendarSubscriptions.filenameFormat.options.timestamp"
 msgid "Timestamp"
 msgstr "时间戳"
-
-#: src/settings/tabs/taskPropertiesTab.ts
-msgctxt "settings.taskProperties.properties.dateModified.description"
-msgid "Timestamp of the last change to the task. Automatically updated when any task property changes."
-msgstr "任务最后更改的时间戳。当任何任务属性更改时自动更新。"
 
 #: src/settings/tabs/taskPropertiesTab.ts
 msgctxt "settings.taskProperties.properties.dateCreated.description"

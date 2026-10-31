@@ -866,7 +866,6 @@ export class InstantTaskConvertService {
 			parentNote: parentNote, // Include parent note for template variable
 			creationContext: "inline-conversion", // Mark as inline conversion for folder logic
 			dateCreated: getCurrentTimestamp(),
-			dateModified: getCurrentTimestamp(),
 			customFrontmatter:
 				Object.keys(customFrontmatter).length > 0 ? customFrontmatter : undefined,
 		};

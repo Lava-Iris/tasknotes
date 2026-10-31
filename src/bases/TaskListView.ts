@@ -27,7 +27,6 @@ import { ReminderModal } from "../modals/ReminderModal";
 import {
 	getDatePart,
 	getTimePart,
-	getCurrentTimestamp,
 	parseDateToUTC,
 	createUTCDateFromLocalCalendarDate,
 } from "../utils/dateUtils";
@@ -1657,8 +1656,6 @@ export class TaskListView extends BasesViewBase {
 								sortOrderField: this.plugin.settings.fieldMapping.sortOrder,
 								sortOrder: null,
 								isRecurring: !!originalTask?.recurrence,
-								dateModifiedField:
-									this.plugin.fieldMapper.toUserField("dateModified"),
 								coerceGroupKeyForFrontmatter: (property, value) =>
 									this.coerceGroupKeyForFrontmatter(property, value),
 								updateCompletedDateInFrontmatter: (fm, status, recurring) =>
@@ -1667,13 +1664,9 @@ export class TaskListView extends BasesViewBase {
 										status,
 										recurring
 									),
-								getTimestamp: getCurrentTimestamp,
 							});
 						}
-						const modifiedProperty =
-							this.plugin.fieldMapper.toUserField("dateModified");
-						frontmatter[modifiedProperty] = getCurrentTimestamp();
-						undoChanges = buildTaskMovementUndo(before, frontmatter, modifiedProperty);
+						undoChanges = buildTaskMovementUndo(before, frontmatter);
 					});
 					let updatedTask = originalTask;
 					if (originalTask) {
@@ -1684,7 +1677,6 @@ export class TaskListView extends BasesViewBase {
 									plan: change,
 									isCompletedStatus: (status) =>
 										this.plugin.statusManager.isCompletedStatus(status),
-									getTimestamp: getCurrentTimestamp,
 									getCompletedDate: () => new Date().toISOString().split("T")[0],
 									coerceGroupKeyForTask: (property, value) =>
 										this.coerceGroupKeyForFrontmatter(property, value),
@@ -1764,19 +1756,13 @@ export class TaskListView extends BasesViewBase {
 					let restored = false;
 					await processVaultFrontMatter(this.plugin.app, file, (frontmatter) => {
 						restored = applyTaskMovementUndo(frontmatter, changes);
-						if (restored)
-							frontmatter[this.plugin.fieldMapper.toUserField("dateModified")] =
-								getCurrentTimestamp();
 					});
 					if (!restored) {
 						new Notice(t("undoConflict"));
 						return;
 					}
 					if (originalTask && currentTask) {
-						const revertedTask = {
-							...currentTask,
-							dateModified: getCurrentTimestamp(),
-						};
+						const revertedTask = { ...currentTask };
 						if (
 							changes.some(
 								(change) =>
@@ -2393,7 +2379,6 @@ export class TaskListView extends BasesViewBase {
 					sortOrderField,
 					sortOrder: sortOrderPlan.sortOrder,
 					isRecurring: !!this.taskInfoCache.get(draggedPath)?.recurrence,
-					dateModifiedField: this.plugin.fieldMapper.toUserField("dateModified"),
 					coerceGroupKeyForFrontmatter: (property, groupKey) =>
 						this.coerceGroupKeyForFrontmatter(property, groupKey),
 					updateCompletedDateInFrontmatter: (frontmatter, status, isRecurring) =>
@@ -2402,7 +2387,6 @@ export class TaskListView extends BasesViewBase {
 							status,
 							isRecurring
 						),
-					getTimestamp: getCurrentTimestamp,
 				});
 			});
 
@@ -2417,7 +2401,6 @@ export class TaskListView extends BasesViewBase {
 							plan: groupDropPlan,
 							isCompletedStatus: (status) =>
 								this.plugin.statusManager.isCompletedStatus(status),
-							getTimestamp: getCurrentTimestamp,
 							getCompletedDate: () => new Date().toISOString().split("T")[0],
 							coerceGroupKeyForTask: (property, value) =>
 								this.coerceGroupKeyForFrontmatter(property, value),

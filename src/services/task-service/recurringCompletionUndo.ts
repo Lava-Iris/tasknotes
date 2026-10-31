@@ -1,7 +1,7 @@
 import { parseYaml, stringifyYaml, TFile } from "obsidian";
 import type TaskNotesPlugin from "../../main";
 import { EVENT_TASK_UPDATED, type TaskInfo, type FieldMapping } from "../../types";
-import { getCurrentTimestamp, formatDateForStorage } from "../../utils/dateUtils";
+import { formatDateForStorage } from "../../utils/dateUtils";
 import { splitFrontmatterAndBody, resetMarkdownCheckboxes } from "../../utils/helpers";
 import { createTaskNotesLogger } from "../../utils/tasknotesLogger";
 import { getRecurringTaskActionDate } from "./taskRecurringPlanning";
@@ -67,13 +67,12 @@ export interface CompletionContentUndo {
 export function buildCompletionContentUndo(
 	before: string,
 	after: string,
-	properties: readonly string[],
-	modifiedProperty: string
+	properties: readonly string[]
 ): CompletionContentUndo {
 	const previous = readCompletionContent(before);
 	const next = readCompletionContent(after);
 	return {
-		changes: properties.filter(property => property !== modifiedProperty).map(property => ({
+		changes: properties.map(property => ({
 			property,
 			before: structuredClone(previous.frontmatter[property]),
 			after: structuredClone(next.frontmatter[property]),
@@ -88,14 +87,11 @@ export function buildCompletionContentUndo(
 /** Validate and restore only this operation's writes, retaining later unrelated edits. */
 export function restoreCompletionContent(
 	content: string,
-	undo: CompletionContentUndo,
-	modifiedProperty: string,
-	timestamp: string
+	undo: CompletionContentUndo
 ): string | null {
 	const current = readCompletionContent(content);
 	if (undo.beforeBody !== undo.afterBody && current.body !== undo.afterBody) return null;
 	if (!applyTaskMovementUndo(current.frontmatter, undo.changes)) return null;
-	current.frontmatter[modifiedProperty] = timestamp;
 	const body = undo.beforeBody !== undo.afterBody ? undo.beforeBody : current.body;
 	return `---\n${stringifyYaml(current.frontmatter)}---\n${body}`;
 }
@@ -136,12 +132,11 @@ export async function completeRecurringTaskWithUndo(
 			parentTransition.updated = structuredClone(updated);
 		});
 	const updatedTask = result.path === parent.path ? result : parentTransition.updated || parent;
-	const modifiedProperty = plugin.fieldMapper.toUserField("dateModified");
 	const properties = completionFields.map(field => plugin.fieldMapper.toUserField(mappingKey(field)));
 	const entries = await Promise.all(before.map(async previous => {
 		const nextTask = previous.file.path === result.path ? result : updatedTask;
 		const afterContent = await plugin.app.vault.read(previous.file);
-		const undo = buildCompletionContentUndo(previous.content, afterContent, properties, modifiedProperty);
+		const undo = buildCompletionContentUndo(previous.content, afterContent, properties);
 		// A receipt must match the operation's authoritative task state, not any
 		// edits arriving while it awaited metadata/webhooks. Otherwise fail closed.
 		const matchesTask = (content: string, expected: TaskInfo): boolean => {
@@ -182,17 +177,16 @@ export async function completeRecurringTaskWithUndo(
 				if (index < ordered.length) {
 					return withVaultFileMutation(ordered[index].file, () => lock(index + 1));
 				}
-				const timestamp = getCurrentTimestamp();
 				for (const entry of entries) {
 					if (plugin.app.vault.getAbstractFileByPath(entry.file.path) !== entry.file) return false;
 					if (restoreCompletionContent(await plugin.app.vault.read(entry.file),
-						entry.undo, modifiedProperty, timestamp) === null) return false;
+						entry.undo) === null) return false;
 				}
 				const written: typeof entries = [];
 				try {
 					for (const entry of entries) {
 						await processVaultFileWithinMutation(plugin.app, entry.file, content => {
-							const restored = restoreCompletionContent(content, entry.undo, modifiedProperty, timestamp);
+							const restored = restoreCompletionContent(content, entry.undo);
 							if (restored === null) throw new Error("Task changed during undo");
 							return restored;
 						});
@@ -210,7 +204,7 @@ export async function completeRecurringTaskWithUndo(
 							beforeBody: entry.undo.afterBody, afterBody: entry.undo.beforeBody,
 						};
 						await processVaultFileWithinMutation(plugin.app, entry.file, content => {
-							const restored = restoreCompletionContent(content, reverse, modifiedProperty, getCurrentTimestamp());
+							const restored = restoreCompletionContent(content, reverse);
 							if (restored === null) throw new Error("Task changed during Undo rollback");
 							return restored;
 						});
@@ -223,7 +217,6 @@ export async function completeRecurringTaskWithUndo(
 					const restoredTask = {
 						...current,
 						...plugin.fieldMapper.mapFromFrontmatter(restoredContent.frontmatter, entry.file.path),
-						dateModified: timestamp,
 						details: restoredContent.body.trimEnd(),
 					};
 					// mapFromFrontmatter may omit absent fields. Clear only those that

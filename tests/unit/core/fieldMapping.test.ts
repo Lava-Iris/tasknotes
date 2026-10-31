@@ -1,8 +1,12 @@
 import {
+	isRecognizedProperty,
+	lookupMappingKey,
 	mapTaskFromFrontmatter,
 	mapTaskToFrontmatter,
+	toModelFieldMapping,
 	validateFieldMapping,
 } from "../../../src/core/fieldMapping";
+import type { FieldMapping } from "../../../src/types";
 import { DEFAULT_FIELD_MAPPING } from "../../../src/settings/defaults";
 
 describe("core/fieldMapping", () => {
@@ -69,5 +73,44 @@ describe("core/fieldMapping", () => {
 		const result = validateFieldMapping(duplicateMapping);
 		expect(result.valid).toBe(false);
 		expect(result.errors).toContain("Field mappings must have unique property names");
+	});
+
+	describe("modified time", () => {
+		const legacyMapping = {
+			...DEFAULT_FIELD_MAPPING,
+			dateModified: "updated",
+		} as FieldMapping;
+
+		it("has no dateModified field mapping", () => {
+			expect(DEFAULT_FIELD_MAPPING).not.toHaveProperty("dateModified");
+			expect(toModelFieldMapping(legacyMapping)).not.toHaveProperty("dateModified");
+			expect(lookupMappingKey(legacyMapping, "updated")).toBeNull();
+			expect(isRecognizedProperty(DEFAULT_FIELD_MAPPING, "dateModified")).toBe(false);
+			expect(validateFieldMapping(legacyMapping).valid).toBe(true);
+		});
+
+		it("never writes dateModified when mapping a task to frontmatter", () => {
+			const frontmatter = mapTaskToFrontmatter(
+				legacyMapping,
+				{ title: "Task", status: "open", dateModified: "2026-01-01T00:00:00Z" },
+				"task"
+			);
+
+			expect(frontmatter).toMatchObject({ title: "Task", status: "open" });
+			expect(frontmatter).not.toHaveProperty("dateModified");
+			expect(frontmatter).not.toHaveProperty("updated");
+			expect(Object.values(frontmatter)).not.toContain("2026-01-01T00:00:00Z");
+		});
+
+		it("does not read a dateModified value left in existing frontmatter", () => {
+			const mapped = mapTaskFromFrontmatter(
+				legacyMapping,
+				{ title: "Task", dateModified: "2020-01-01T00:00:00Z", updated: "2020-01-01" },
+				"Tasks/Task.md"
+			);
+
+			expect(mapped.title).toBe("Task");
+			expect(mapped).not.toHaveProperty("dateModified");
+		});
 	});
 });

@@ -483,7 +483,7 @@ export interface TaskInfo {
 	timeEntries?: TimeEntry[]; // Individual time tracking sessions
 	totalTrackedTime?: number; // Total tracked time in minutes (calculated from timeEntries)
 	dateCreated?: string; // Creation date (ISO timestamp)
-	dateModified?: string; // Last modification date (ISO timestamp)
+	dateModified?: string; // File modification time (ISO timestamp from file.stat.mtime); never stored in frontmatter
 	icsEventId?: string[]; // Links to ICS calendar event IDs
 	googleCalendarEventId?: string; // Google Calendar event ID for sync
 	googleCalendarExceptionEventId?: string; // Detached Google Calendar event ID for a moved recurring occurrence
@@ -578,7 +578,6 @@ export interface IndexedFile {
 export interface TaskFrontmatter {
 	title: string;
 	dateCreated: string;
-	dateModified: string;
 	status: "open" | "in-progress" | "done";
 	due?: string;
 	scheduled?: string;
@@ -605,14 +604,12 @@ export interface TaskFrontmatter {
 export interface NoteFrontmatter {
 	title: string;
 	dateCreated: string;
-	dateModified?: string;
 	tags?: string[];
 }
 
 export interface DailyNoteFrontmatter {
 	title?: string;
 	dateCreated?: string;
-	dateModified?: string;
 	tags?: string[];
 	timeblocks?: TimeBlock[]; // Timeblocks for the day
 }
@@ -718,7 +715,6 @@ export interface FieldMapping {
 	timeEstimate: string;
 	completedDate: string;
 	dateCreated: string;
-	dateModified: string;
 	recurrence: string; // RFC 5545 recurrence rule string
 	recurrenceAnchor: string; // User-configurable property name for recurrence_anchor field
 	recurrenceParent: string;

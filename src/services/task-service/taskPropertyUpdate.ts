@@ -5,14 +5,12 @@ import { assertValidFrontmatterFieldName } from "./taskPropertyFrontmatterField"
 export interface TaskPropertyUpdatePlan {
 	updatedTask: TaskInfo;
 	normalizedValue: unknown;
-	dateModified: string;
 }
 
 export interface BuildTaskPropertyUpdatePlanInput {
 	freshTask: TaskInfo;
 	property: keyof TaskInfo;
 	value: unknown;
-	currentTimestamp: string;
 	currentDateString: string;
 	normalizeStatusValue: (value: unknown) => string;
 	isCompletedStatus: (status: string) => boolean;
@@ -24,8 +22,6 @@ export interface ApplyTaskPropertyFrontmatterChangeInput {
 	fieldName: string;
 	rawValue: unknown;
 	normalizedValue: unknown;
-	dateModified: string;
-	dateModifiedField: string;
 	completedDateField: string;
 	isRecurring: boolean;
 	normalizeStatusValue: (value: unknown) => string;
@@ -66,7 +62,6 @@ export function buildTaskPropertyUpdatePlan({
 	freshTask,
 	property,
 	value,
-	currentTimestamp,
 	currentDateString,
 	normalizeStatusValue,
 	isCompletedStatus,
@@ -74,7 +69,6 @@ export function buildTaskPropertyUpdatePlan({
 	const normalizedValue = normalizeTaskPropertyValue(property, value, normalizeStatusValue);
 	const updatedTask = { ...freshTask } as Record<string, unknown>;
 	updatedTask[property] = normalizedValue;
-	updatedTask.dateModified = currentTimestamp;
 
 	if (property === "status" && !freshTask.recurrence) {
 		const normalizedStatus = normalizeStatusValue(normalizedValue);
@@ -88,7 +82,6 @@ export function buildTaskPropertyUpdatePlan({
 	return {
 		updatedTask: updatedTask as unknown as TaskInfo,
 		normalizedValue,
-		dateModified: currentTimestamp,
 	};
 }
 
@@ -125,8 +118,6 @@ export function applyTaskPropertyFrontmatterChange({
 	fieldName,
 	rawValue,
 	normalizedValue,
-	dateModified,
-	dateModifiedField,
 	completedDateField,
 	isRecurring,
 	normalizeStatusValue,
@@ -136,10 +127,6 @@ export function applyTaskPropertyFrontmatterChange({
 	const resolvedFieldName = assertValidFrontmatterFieldName(
 		fieldName,
 		`task property ${String(property)}`
-	);
-	const resolvedDateModifiedField = assertValidFrontmatterFieldName(
-		dateModifiedField,
-		"dateModified field mapping"
 	);
 	const resolvedCompletedDateField = assertValidFrontmatterFieldName(
 		completedDateField,
@@ -171,6 +158,4 @@ export function applyTaskPropertyFrontmatterChange({
 	} else {
 		frontmatter[resolvedFieldName] = normalizedValue;
 	}
-
-	frontmatter[resolvedDateModifiedField] = dateModified;
 }

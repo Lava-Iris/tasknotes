@@ -60,10 +60,8 @@ describe("taskListDropPlanning", () => {
 			sortOrderField: "sort_order",
 			sortOrder: "tnbbbbbbbbbb",
 			isRecurring: false,
-			dateModifiedField: "dateModified",
 			coerceGroupKeyForFrontmatter: (_property, groupKey) => groupKey,
 			updateCompletedDateInFrontmatter: jest.fn(),
-			getTimestamp: () => "2026-05-19T09:40:00+10:00",
 		});
 
 		expect(frontmatter).toEqual({
@@ -90,10 +88,8 @@ describe("taskListDropPlanning", () => {
 			sortOrderField: "sort_order",
 			sortOrder: null,
 			isRecurring: false,
-			dateModifiedField: "dateModified",
 			coerceGroupKeyForFrontmatter: (_property, groupKey) => groupKey,
 			updateCompletedDateInFrontmatter: jest.fn(),
-			getTimestamp: () => "2026-05-19T09:40:00+10:00",
 		});
 
 		expect(frontmatter).toEqual({});
@@ -118,16 +114,13 @@ describe("taskListDropPlanning", () => {
 			sortOrderField: "sort_order",
 			sortOrder: "tncccccccccc",
 			isRecurring: true,
-			dateModifiedField: "updated",
 			coerceGroupKeyForFrontmatter: (_property, groupKey) => groupKey.toUpperCase(),
 			updateCompletedDateInFrontmatter,
-			getTimestamp: () => "2026-05-19T09:41:00+10:00",
 		});
 
 		expect(frontmatter).toEqual({
 			status: "DONE",
 			completed: { status: "done", isRecurring: true },
-			updated: "2026-05-19T09:41:00+10:00",
 			sort_order: "tncccccccccc",
 		});
 	});
@@ -136,13 +129,13 @@ describe("taskListDropPlanning", () => {
 		const plan = buildTaskListGroupDropPlan({ groupByPropertyId: "note.status", sourceGroupKey: "done", targetGroupKey: "None", lookupMappingKey, isListTypeProperty });
 		const frontmatter: Record<string, unknown> = { status: "done", completedDate: "2026-05-19" };
 		applyTaskListDropFrontmatterMutation({
-			frontmatter, plan, sortOrderField: "rank", sortOrder: null, isRecurring: false, dateModifiedField: "modified",
+			frontmatter, plan, sortOrderField: "rank", sortOrder: null, isRecurring: false,
 			coerceGroupKeyForFrontmatter: (_key, value) => value,
-			updateCompletedDateInFrontmatter: (fm, status) => { expect(status).toBe(""); delete fm.completedDate; }, getTimestamp: () => "now",
+			updateCompletedDateInFrontmatter: (fm, status) => { expect(status).toBe(""); delete fm.completedDate; },
 		});
-		expect(frontmatter).toEqual({ modified: "now" });
+		expect(frontmatter).toEqual({});
 		const updatedTask = buildTaskListDropSideEffectTask(createTask({ status: "done", completedDate: "2026-05-19" }), {
-			plan, isCompletedStatus: status => status === "done", getTimestamp: () => "now", getCompletedDate: () => "today", getClearedTaskValue: () => "open",
+			plan, isCompletedStatus: status => status === "done", getCompletedDate: () => "today", getClearedTaskValue: () => "open",
 		});
 		expect(updatedTask?.status).toBe("open");
 		expect(updatedTask?.completedDate).toBeUndefined();
@@ -160,15 +153,14 @@ describe("taskListDropPlanning", () => {
 		const updatedTask = buildTaskListDropSideEffectTask(createTask(), {
 			plan,
 			isCompletedStatus: (status) => status === "done",
-			getTimestamp: () => "2026-05-19T09:42:00+10:00",
 			getCompletedDate: () => "2026-05-19",
 		});
 
 		expect(updatedTask).toMatchObject({
 			status: "done",
-			dateModified: "2026-05-19T09:42:00+10:00",
 			completedDate: "2026-05-19",
 		});
+		expect(updatedTask).not.toHaveProperty("dateModified");
 	});
 
 	it.each([["timeEstimate", "15", 15], ["archived", "false", false]] as const)("preserves the native %s type in side-effect task snapshots", (property, target, expected) => {
@@ -177,7 +169,7 @@ describe("taskListDropPlanning", () => {
 			lookupMappingKey: () => property, isListTypeProperty: () => false,
 		});
 		const updatedTask = buildTaskListDropSideEffectTask(createTask(), {
-			plan, isCompletedStatus: () => false, getTimestamp: () => "now", getCompletedDate: () => "today",
+			plan, isCompletedStatus: () => false, getCompletedDate: () => "today",
 			coerceGroupKeyForTask: (_key, value) => property === "timeEstimate" ? Number(value) : value === "true",
 		});
 		expect(updatedTask?.[property]).toBe(expected);
@@ -197,14 +189,12 @@ describe("taskListDropPlanning", () => {
 			{
 				plan,
 				isCompletedStatus: () => false,
-				getTimestamp: () => "2026-05-19T09:43:00+10:00",
 				getCompletedDate: () => "2026-05-19",
 			}
 		);
 
 		expect(updatedTask).toMatchObject({
 			contexts: ["home", "focus"],
-			dateModified: "2026-05-19T09:43:00+10:00",
 		});
 	});
 });

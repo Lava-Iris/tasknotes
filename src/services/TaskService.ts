@@ -49,6 +49,7 @@ import { processFolderTemplate, TaskTemplateData, FolderTemplateOptions } from "
 import TaskNotesPlugin from "../main";
 import type { InterpolationValues, MessageDescriptor } from "../i18n";
 import { TaskCreationService } from "./task-service/TaskCreationService";
+import { toModelFieldMapping } from "../core/fieldMapping";
 import { publishUserNotice } from "../core/userNotices";
 import { TaskUpdateService } from "./task-service/TaskUpdateService";
 import { applyTaskCreationDefaults as applyTaskCreationDefaultsToData } from "./task-service/taskCreationDefaults";
@@ -618,7 +619,7 @@ export class TaskService {
 		const plan = planCalendarEdit({
 			task: freshTask, entry, change, timezone,
 			now: options.now ?? getCurrentTimestamp(),
-			fieldMapping: this.plugin.fieldMapper.getMapping(),
+			fieldMapping: toModelFieldMapping(this.plugin.fieldMapper.getMapping()),
 		});
 		if ((plan.clearedInstances.complete.length || plan.clearedInstances.skipped.length)
 			&& options.confirmClearInstances
@@ -640,7 +641,7 @@ export class TaskService {
 			normalizeStatusValue: value => this.normalizeStatusValue(value),
 		}, {
 			file, originalTask: freshTask, updatedTask: plan.updatedTask,
-			property: "dateModified", oldValue: freshTask.dateModified, newValue: plan.dateModified,
+			property: "scheduled", oldValue: freshTask.scheduled, newValue: plan.updatedTask.scheduled,
 		});
 		return plan.updatedTask;
 	}
@@ -679,7 +680,6 @@ export class TaskService {
 				freshTask,
 				property,
 				value,
-				currentTimestamp: getCurrentTimestamp(),
 				currentDateString: completionDateString,
 				normalizeStatusValue: (candidate) => this.normalizeStatusValue(candidate),
 				isCompletedStatus: (status) => this.plugin.statusManager.isCompletedStatus(status),
@@ -747,7 +747,6 @@ export class TaskService {
 					this.plugin.fieldMapper,
 					property
 				);
-				const dateModifiedField = this.plugin.fieldMapper.toUserField("dateModified");
 				const completedDateField = this.plugin.fieldMapper.toUserField("completedDate");
 				applyTaskPropertyFrontmatterChange({
 					frontmatter,
@@ -755,8 +754,6 @@ export class TaskService {
 					fieldName,
 					rawValue: value,
 					normalizedValue: updatePlan.normalizedValue,
-					dateModified: updatePlan.dateModified,
-					dateModifiedField,
 					completedDateField,
 					isRecurring: !!freshTask.recurrence,
 					normalizeStatusValue: (candidate) => this.normalizeStatusValue(candidate),
@@ -1233,8 +1230,7 @@ export class TaskService {
 			plan = this.adjustRescheduledOccurrenceCompletionProgression(
 				plan,
 				updatedOccurrence,
-				parentTask,
-				currentTimestamp
+				parentTask
 			);
 		}
 
@@ -1283,8 +1279,7 @@ export class TaskService {
 	private adjustRescheduledOccurrenceCompletionProgression(
 		plan: MaterializedOccurrenceStatusPlan,
 		occurrenceTask: TaskInfo,
-		parentTask: TaskInfo,
-		currentTimestamp: string
+		parentTask: TaskInfo
 	): MaterializedOccurrenceStatusPlan {
 		const progressionDate = this.getRescheduledOccurrenceProgressionDate(occurrenceTask);
 		if (!progressionDate || typeof parentTask.recurrence !== "string") {
@@ -1314,7 +1309,6 @@ export class TaskService {
 		const parentUpdates: Partial<TaskInfo> = {
 			...plan.parentUpdates,
 			recurrence,
-			dateModified: currentTimestamp,
 		};
 		if (nextDates.scheduled) {
 			parentUpdates.scheduled = nextDates.scheduled;
@@ -1421,7 +1415,7 @@ export class TaskService {
 	): void {
 		const patch = taskInfoUpdatesToFrontmatterPatch(
 			updates,
-			this.plugin.fieldMapper.getMapping()
+			toModelFieldMapping(this.plugin.fieldMapper.getMapping())
 		);
 		for (const operation of patch) {
 			if (operation.op === "delete") {
@@ -1523,18 +1517,15 @@ export class TaskService {
 		}
 
 		const archiveTag = this.plugin.fieldMapper.getMapping().archiveTag;
-		const archivePlan = buildTaskArchiveState(task, archiveTag, getCurrentTimestamp());
-		const { updatedTask, isCurrentlyArchived, dateModified } = archivePlan;
+		const archivePlan = buildTaskArchiveState(task, archiveTag);
+		const { updatedTask, isCurrentlyArchived } = archivePlan;
 
 		// Step 2: Persist to file
 		await processVaultFrontMatter(this.plugin.app, file, (frontmatter) => {
-			const dateModifiedField = this.plugin.fieldMapper.toUserField("dateModified");
 			applyTaskArchiveFrontmatterChange({
 				frontmatter,
 				archiveTag,
 				isCurrentlyArchived,
-				dateModified,
-				dateModifiedField,
 			});
 		});
 
@@ -1737,13 +1728,10 @@ export class TaskService {
 			);
 			const { newEntry } = timeTrackingPlan;
 			const timeEntriesField = this.plugin.fieldMapper.toUserField("timeEntries");
-			const dateModifiedField = this.plugin.fieldMapper.toUserField("dateModified");
 			applyStartTimeTrackingFrontmatterChange({
 				frontmatter,
 				timeEntriesField,
-				dateModifiedField,
 				newEntry,
-				dateModified: timeTrackingPlan.dateModified,
 			});
 			updatedTask = this.plugin.fieldMapper.mapFromFrontmatter(
 				frontmatter,
@@ -1837,14 +1825,11 @@ export class TaskService {
 				persistedTask, activeSession, getCurrentTimestamp(), stopTime ?? new Date().toISOString()
 			);
 			const timeEntriesField = this.plugin.fieldMapper.toUserField("timeEntries");
-			const dateModifiedField = this.plugin.fieldMapper.toUserField("dateModified");
 			applyStopTimeTrackingFrontmatterChange({
 				frontmatter,
 				timeEntriesField,
-				dateModifiedField,
 				activeSession,
 				stopTimestamp: timeTrackingPlan.stopTimestamp,
-				dateModified: timeTrackingPlan.dateModified,
 			});
 			updatedTask = this.plugin.fieldMapper.mapFromFrontmatter(
 				frontmatter,
@@ -2081,7 +2066,6 @@ export class TaskService {
 		const recurringPlan = buildRecurringTaskCompletePlan({
 			freshTask,
 			targetDate: this.getRecurringTaskActionDate(freshTask, date),
-			currentTimestamp: getCurrentTimestamp(),
 			maintainDueDateOffsetInRecurring: this.plugin.settings.maintainDueDateOffsetInRecurring,
 		});
 		const { updatedTask, dateStr, newComplete, targetDate } = recurringPlan;
@@ -2090,7 +2074,6 @@ export class TaskService {
 		await processVaultFrontMatter(this.plugin.app, file, (frontmatter) => {
 			const completeInstancesField = this.plugin.fieldMapper.toUserField("completeInstances");
 			const skippedInstancesField = this.plugin.fieldMapper.toUserField("skippedInstances");
-			const dateModifiedField = this.plugin.fieldMapper.toUserField("dateModified");
 			const scheduledField = this.plugin.fieldMapper.toUserField("scheduled");
 			const dueField = this.plugin.fieldMapper.toUserField("due");
 			const recurrenceField = this.plugin.fieldMapper.toUserField("recurrence");
@@ -2104,7 +2087,6 @@ export class TaskService {
 				frontmatter,
 				completeInstancesField,
 				skippedInstancesField,
-				dateModifiedField,
 				scheduledField,
 				dueField,
 				recurrenceField,
@@ -2237,7 +2219,6 @@ export class TaskService {
 		const recurringPlan = buildRecurringTaskSkippedPlan({
 			freshTask,
 			targetDate: this.getRecurringTaskActionDate(freshTask, date),
-			currentTimestamp: getCurrentTimestamp(),
 			maintainDueDateOffsetInRecurring: this.plugin.settings.maintainDueDateOffsetInRecurring,
 		});
 		const { updatedTask, dateStr, newSkipped, targetDate } = recurringPlan;
@@ -2246,7 +2227,6 @@ export class TaskService {
 		await processVaultFrontMatter(this.plugin.app, file, (frontmatter) => {
 			const skippedField = this.plugin.fieldMapper.toUserField("skippedInstances");
 			const completeField = this.plugin.fieldMapper.toUserField("completeInstances");
-			const dateModifiedField = this.plugin.fieldMapper.toUserField("dateModified");
 			const scheduledField = this.plugin.fieldMapper.toUserField("scheduled");
 			const dueField = this.plugin.fieldMapper.toUserField("due");
 			const googleCalendarExceptionOriginalScheduledField =
@@ -2259,7 +2239,6 @@ export class TaskService {
 				frontmatter,
 				skippedField,
 				completeField,
-				dateModifiedField,
 				scheduledField,
 				dueField,
 				recurrenceOriginalDateField:
@@ -2342,13 +2321,10 @@ export class TaskService {
 		// Step 2: Persist to file
 		await processVaultFrontMatter(this.plugin.app, file, (frontmatter) => {
 			const timeEntriesField = this.plugin.fieldMapper.toUserField("timeEntries");
-			const dateModifiedField = this.plugin.fieldMapper.toUserField("dateModified");
 			applyDeleteTimeEntryFrontmatterChange({
 				frontmatter,
 				timeEntriesField,
-				dateModifiedField,
 				timeEntryIndex: deletePlan.timeEntryIndex,
-				dateModified: deletePlan.dateModified,
 			});
 		});
 

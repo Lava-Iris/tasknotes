@@ -657,6 +657,10 @@ describe("TaskNotesApiV1", () => {
 			])
 		);
 		expect(api.catalog.writableFields().some((field) => field.id === "path")).toBe(false);
+		expect(api.catalog.fields().find((field) => field.id === "dateModified")).toEqual(
+			expect.objectContaining({ source: "file", writable: false, frontmatterKey: undefined })
+		);
+		expect(api.model.config().fieldMapping).not.toHaveProperty("dateModified");
 		expect(api.catalog.filterProperties()).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({

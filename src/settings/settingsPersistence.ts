@@ -214,13 +214,17 @@ export function buildSettingsFromLoadedData(data: LoadedSettingsData | null): Se
 		loadedData?.customFilenameTemplate === "{{title}}";
 	const migratedParentNoteTaskCreationDefault =
 		shouldMigrateParentNoteTaskCreationDefault(loadedData);
+	const { dateModified: legacyDateModifiedProperty, ...loadedFieldMapping } =
+		(loadedData?.fieldMapping ?? {}) as Partial<TaskNotesSettings["fieldMapping"]> & {
+			dateModified?: unknown;
+		};
 
 	const settings: TaskNotesSettings = {
 		...DEFAULT_SETTINGS,
 		...loadedData,
 		fieldMapping: {
 			...DEFAULT_SETTINGS.fieldMapping,
-			...(loadedData?.fieldMapping || {}),
+			...loadedFieldMapping,
 		},
 		taskCreationDefaults: buildTaskCreationDefaults(loadedData?.taskCreationDefaults),
 		calendarViewSettings: {
@@ -255,7 +259,8 @@ export function buildSettingsFromLoadedData(data: LoadedSettingsData | null): Se
 			hasMissingMigratedSettings(loadedData) ||
 			migratedLegacyCustomFilenameTemplate ||
 			migratedParentNoteTaskCreationDefault ||
-			normalizedUserFieldPropertyKeys,
+			normalizedUserFieldPropertyKeys ||
+			legacyDateModifiedProperty !== undefined,
 	};
 }
 

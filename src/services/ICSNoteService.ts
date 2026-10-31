@@ -266,7 +266,6 @@ export class ICSNoteService {
 				icsEventId: [icsEvent.id],
 				creationContext: "ics-event",
 				dateCreated: getCurrentTimestamp(),
-				dateModified: getCurrentTimestamp(),
 				// Spread overrides but exclude 'due' since we handle it specially above
 				...Object.fromEntries(
 					Object.entries(overrides || {}).filter(([key]) => key !== "due")
@@ -449,11 +448,9 @@ export class ICSNoteService {
 
 			// Process template if provided
 			const dateCreatedField = this.plugin.fieldMapper.toUserField("dateCreated");
-			const dateModifiedField = this.plugin.fieldMapper.toUserField("dateModified");
 			let frontmatter: Record<string, unknown> = {
 				title: noteTitle,
 				[dateCreatedField]: getCurrentTimestamp(),
-				[dateModifiedField]: getCurrentTimestamp(),
 				tags: [this.plugin.fieldMapper.toUserField("icsEventTag")],
 				[this.plugin.fieldMapper.toUserField("icsEventId")]: [icsEvent.id],
 			};
@@ -629,8 +626,6 @@ export class ICSNoteService {
 				}
 
 				frontmatter[icsEventIdField] = existingIds;
-				const dateModifiedField = this.plugin.fieldMapper.toUserField("dateModified");
-				frontmatter[dateModifiedField] = getCurrentTimestamp();
 			});
 
 			publishUserNotice(this.plugin.emitter,

@@ -13,9 +13,8 @@ describe("guarded task movement undo", () => {
 			projects: ["Three"],
 			title: "Original",
 			completedDate: "2026-10-10",
-			modified: "now",
 		};
-		const changes = buildTaskMovementUndo(before, after, "modified");
+		const changes = buildTaskMovementUndo(before, after);
 		const current: Record<string, unknown> = {
 			...after,
 			title: "Edited later",
@@ -33,8 +32,7 @@ describe("guarded task movement undo", () => {
 	it("blocks the entire undo if any moved field was subsequently edited", () => {
 		const changes = buildTaskMovementUndo(
 			{ status: "open", priority: "high" },
-			{ status: "done", priority: "low" },
-			"modified"
+			{ status: "done", priority: "low" }
 		);
 		const current = { status: "done", priority: "normal" };
 		expect(applyTaskMovementUndo(current, changes)).toBe(false);
@@ -44,8 +42,7 @@ describe("guarded task movement undo", () => {
 	it("restores cleared properties and preserves typed false and zero values", () => {
 		const changes = buildTaskMovementUndo(
 			{ owner: "Me", points: 0, flag: false },
-			{ points: 1, flag: true },
-			"modified"
+			{ points: 1, flag: true }
 		);
 		const current: Record<string, unknown> = { points: 1, flag: true };
 		expect(applyTaskMovementUndo(current, changes)).toBe(true);
@@ -55,7 +52,7 @@ describe("guarded task movement undo", () => {
 	it("does not retain mutable references to list values", () => {
 		const before = { projects: ["One"] };
 		const after = { projects: ["Two"] };
-		const changes = buildTaskMovementUndo(before, after, "modified");
+		const changes = buildTaskMovementUndo(before, after);
 		before.projects.push("Mutated");
 		after.projects.push("Mutated");
 		const current = { projects: ["Two"] };
@@ -64,7 +61,7 @@ describe("guarded task movement undo", () => {
 	});
 
 	it("distinguishes missing properties from present undefined properties", () => {
-		const changes = buildTaskMovementUndo({}, { owner: undefined }, "modified");
+		const changes = buildTaskMovementUndo({}, { owner: undefined });
 		expect(applyTaskMovementUndo({}, changes)).toBe(false);
 		const current = { owner: undefined };
 		expect(applyTaskMovementUndo(current, changes)).toBe(true);

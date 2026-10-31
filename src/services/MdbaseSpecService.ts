@@ -241,10 +241,6 @@ export class MdbaseSpecService {
 			required: true,
 			generated: "now",
 		});
-		this.addRoleField(lines, "dateModified", {
-			type: "datetime",
-			generated: "now_on_write",
-		});
 		this.addRoleField(lines, "recurrence", { type: "string" });
 		this.addRoleField(lines, "recurrenceAnchor", {
 			type: "enum",

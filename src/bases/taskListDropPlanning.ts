@@ -36,20 +36,17 @@ export interface ApplyTaskListDropFrontmatterMutationOptions {
 	sortOrderField: string;
 	sortOrder: string | null;
 	isRecurring: boolean;
-	dateModifiedField: string;
 	coerceGroupKeyForFrontmatter: (property: string, groupKey: string) => string | number | boolean;
 	updateCompletedDateInFrontmatter: (
 		frontmatter: Record<string, unknown>,
 		status: string,
 		isRecurring: boolean
 	) => void;
-	getTimestamp: () => string;
 }
 
 export interface BuildTaskListDropSideEffectTaskOptions {
 	plan: TaskListGroupDropPlan;
 	isCompletedStatus: (status: string) => boolean;
-	getTimestamp: () => string;
 	getCompletedDate: () => string;
 	coerceGroupKeyForTask?: (property: string, groupKey: string) => string | number | boolean;
 	getClearedTaskValue?: (property: keyof FieldMapping) => unknown;
@@ -97,10 +94,8 @@ export function applyTaskListDropFrontmatterMutation({
 	sortOrderField,
 	sortOrder,
 	isRecurring,
-	dateModifiedField,
 	coerceGroupKeyForFrontmatter,
 	updateCompletedDateInFrontmatter,
-	getTimestamp,
 }: ApplyTaskListDropFrontmatterMutationOptions): void {
 	if (plan.needsGroupUpdate && plan.frontmatterKey) {
 		applyGroupPropertyMutation({
@@ -120,7 +115,6 @@ export function applyTaskListDropFrontmatterMutation({
 				plan.normalizedTargetGroupKey ?? "",
 				isRecurring
 			);
-			frontmatter[dateModifiedField] = getTimestamp();
 		}
 	}
 
@@ -134,7 +128,6 @@ export function buildTaskListDropSideEffectTask(
 	{
 		plan,
 		isCompletedStatus,
-		getTimestamp,
 		getCompletedDate,
 		coerceGroupKeyForTask,
 		getClearedTaskValue,
@@ -166,8 +159,6 @@ export function buildTaskListDropSideEffectTask(
 						plan.normalizedTargetGroupKey
 					) ?? plan.normalizedTargetGroupKey);
 	}
-
-	updatedTask.dateModified = getTimestamp();
 
 	if (taskProperty === "status" && !originalTask.recurrence) {
 		if (

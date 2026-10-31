@@ -81,9 +81,7 @@ describe("taskTimeTrackingPlanning", () => {
 		applyStartTimeTrackingFrontmatterChange({
 			frontmatter,
 			timeEntriesField: "timeEntries",
-			dateModifiedField: "dateModified",
 			newEntry: { startTime: "2026-05-19T06:45:00.000Z", description: "Work session" },
-			dateModified: "2026-05-19T06:45:00+10:00",
 		});
 
 		expect(frontmatter.timeEntries).toEqual([
@@ -96,7 +94,7 @@ describe("taskTimeTrackingPlanning", () => {
 				description: "Work session",
 			},
 		]);
-		expect(frontmatter.dateModified).toBe("2026-05-19T06:45:00+10:00");
+		expect(frontmatter).not.toHaveProperty("dateModified");
 	});
 
 	it("builds a stop plan that closes the matching active entry", () => {
@@ -145,10 +143,8 @@ describe("taskTimeTrackingPlanning", () => {
 		applyStopTimeTrackingFrontmatterChange({
 			frontmatter,
 			timeEntriesField: "timeEntries",
-			dateModifiedField: "dateModified",
 			activeSession: { startTime: "2026-05-19T06:00:00.000Z" },
 			stopTimestamp: "2026-05-19T06:45:00.000Z",
-			dateModified: "2026-05-19T06:45:00+10:00",
 		});
 
 		expect(frontmatter.timeEntries).toEqual([
@@ -161,7 +157,7 @@ describe("taskTimeTrackingPlanning", () => {
 				endTime: "2026-05-19T06:45:00.000Z",
 			},
 		]);
-		expect(frontmatter.dateModified).toBe("2026-05-19T06:45:00+10:00");
+		expect(frontmatter).not.toHaveProperty("dateModified");
 	});
 
 	it("builds a delete plan that removes the requested time entry", () => {
@@ -207,14 +203,12 @@ describe("taskTimeTrackingPlanning", () => {
 		applyDeleteTimeEntryFrontmatterChange({
 			frontmatter,
 			timeEntriesField: "timeEntries",
-			dateModifiedField: "dateModified",
 			timeEntryIndex: 1,
-			dateModified: "2026-05-19T06:45:00+10:00",
 		});
 
 		expect(frontmatter.timeEntries).toEqual([
 			{ startTime: "2026-05-19T05:00:00.000Z" },
 		]);
-		expect(frontmatter.dateModified).toBe("2026-05-19T06:45:00+10:00");
+		expect(frontmatter).not.toHaveProperty("dateModified");
 	});
 });
