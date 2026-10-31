@@ -21,7 +21,7 @@ import {
 	updateDTSTARTInRecurrenceRule as updateDTSTARTInRecurrenceRuleCore,
 	updateToNextScheduledOccurrence as updateToNextScheduledOccurrenceCore,
 } from "../core/recurrence";
-import { combineDateAndTime, parseDateToLocal } from "./dateUtils";
+import { combineDateAndTime, formatFileModifiedTime, parseDateToLocal } from "./dateUtils";
 import { normalizeFrontmatterTag } from "./taskIdentificationFrontmatter";
 import { normalizeThemeColor } from "./themeColors";
 import { createTaskNotesLogger } from "./tasknotesLogger";
@@ -287,6 +287,10 @@ export function isSameDay(date1: Date, date2: Date): boolean {
 	);
 }
 
+function getFileModifiedTime(file: { stat?: { mtime: number } } | undefined): string | undefined {
+	return file?.stat ? formatFileModifiedTime(file.stat.mtime) : undefined;
+}
+
 /**
  * Extracts task information from a task file's content using field mapping
  */
@@ -327,7 +331,7 @@ export function extractTaskInfo(
 				timeEstimate: mappedTask.timeEstimate,
 				timeEntries: mappedTask.timeEntries,
 				dateCreated: mappedTask.dateCreated,
-				dateModified: mappedTask.dateModified,
+				dateModified: getFileModifiedTime(file),
 				reminders: mappedTask.reminders,
 			};
 
@@ -355,7 +359,7 @@ export function extractTaskInfo(
 				timeEstimate: mappedTask.timeEstimate,
 				timeEntries: mappedTask.timeEntries,
 				dateCreated: mappedTask.dateCreated,
-				dateModified: mappedTask.dateModified,
+				dateModified: getFileModifiedTime(file),
 				reminders: mappedTask.reminders,
 			};
 		}
@@ -369,6 +373,7 @@ export function extractTaskInfo(
 		priority: "normal",
 		path,
 		archived: false,
+		dateModified: getFileModifiedTime(file),
 		reminders: [],
 	};
 }

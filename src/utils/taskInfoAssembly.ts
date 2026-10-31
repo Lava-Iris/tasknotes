@@ -1,11 +1,13 @@
 import { uiData } from "../i18n/dataText";
 import { taskInfoTitle } from "../i18n/taskInfoTitle";
 import type { TaskInfo } from "../types";
+import { formatFileModifiedTime } from "./dateUtils";
 import { calculateTotalTimeSpent } from "./helpers";
 
 export interface BuildTaskInfoFromMappedTaskInput {
 	path: string;
 	mappedTask: Partial<TaskInfo>;
+	fileModifiedTime?: number;
 	defaultTaskStatus: string;
 	isBlocked: boolean;
 	blockingTasks: string[];
@@ -14,6 +16,7 @@ export interface BuildTaskInfoFromMappedTaskInput {
 export function buildTaskInfoFromMappedTask({
 	path,
 	mappedTask,
+	fileModifiedTime,
 	defaultTaskStatus,
 	isBlocked,
 	blockingTasks,
@@ -34,6 +37,8 @@ export function buildTaskInfoFromMappedTask({
 		contexts: Array.isArray(mappedTask.contexts) ? mappedTask.contexts : [],
 		projects: Array.isArray(mappedTask.projects) ? mappedTask.projects : [],
 		totalTrackedTime,
+		dateModified:
+			fileModifiedTime === undefined ? undefined : formatFileModifiedTime(fileModifiedTime),
 		isBlocked,
 		isBlocking: blockingTasks.length > 0,
 		blocking: blockingTasks.length > 0 ? blockingTasks : undefined,

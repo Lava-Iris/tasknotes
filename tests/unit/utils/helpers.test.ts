@@ -85,6 +85,7 @@ jest.mock('../../../src/utils/dateUtils', () => ({
   parseDate: jest.fn((dateStr: string) => new Date(dateStr)),
   parseDateToLocal: jest.fn((dateStr: string) => new Date(dateStr)),
   getTodayString: jest.fn(() => '2025-06-25'), // Fixed future date
+  formatFileModifiedTime: jest.fn((mtime: number) => new Date(mtime).toISOString()),
   getTodayLocal: jest.fn(() => new Date('2025-06-25')),
   parseDateAsLocal: jest.fn((dateStr: string) => new Date(dateStr)),
   hasTimeComponent: jest.fn((dateStr: string) => dateStr.includes('T')),
@@ -465,8 +466,14 @@ describe('Helpers', () => {
           })
         } as any;
 
+        (mockFile as any).stat = { ctime: 0, mtime: Date.UTC(2026, 9, 1, 12), size: 0 };
+        mockFieldMapper.mapFromFrontmatter.mockReturnValue({
+          ...frontmatter,
+          dateModified: '2020-01-01T00:00:00Z',
+        });
         const result = extractTaskInfo(mockApp, '', '/tasks/test.md', mockFile, mockFieldMapper);
 
+        expect(result?.dateModified).toBe('2026-10-01T12:00:00.000Z');
         expect(result).toMatchObject({
           title: 'Test Task',
           status: 'open',

@@ -4,6 +4,7 @@ import TaskNotesPlugin from "../main";
 import { Reminder, TaskDependency, TaskInfo, TimeEntry } from "../types";
 import type { OccurrenceMaterializationMode, OccurrenceNextTrigger } from "@tasknotes/model";
 import { calculateTotalTimeSpent } from "../utils/helpers";
+import { formatFileModifiedTime } from "../utils/dateUtils";
 import { normalizeRecurrenceOriginalDate } from "../core/fieldMapping";
 import { convertInternalToUserProperties } from "../utils/propertyMapping";
 import { DEFAULT_INTERNAL_VISIBLE_PROPERTIES } from "../settings/defaults";
@@ -265,7 +266,7 @@ function createTaskInfoFromProperties(
 		occurrence_past_horizon: toOptionalString(props.occurrence_past_horizon),
 		occurrence_future_horizon: toOptionalString(props.occurrence_future_horizon),
 		dateCreated: toOptionalString(props.dateCreated),
-		dateModified: toOptionalString(props.dateModified),
+		dateModified: getFileModifiedTime(basesItem.file),
 		timeEntries,
 		totalTrackedTime: totalTrackedTime,
 		reminders: toReminders(props.reminders),
@@ -284,6 +285,11 @@ function createTaskInfoFromProperties(
 		customProperties: Object.keys(customProperties).length > 0 ? customProperties : undefined,
 		basesData: basesItem.basesData,
 	};
+}
+
+function getFileModifiedTime(file: unknown): string | undefined {
+	const mtime = (file as { stat?: { mtime?: unknown } } | null | undefined)?.stat?.mtime;
+	return typeof mtime === "number" ? formatFileModifiedTime(mtime) : undefined;
 }
 
 function mergeCustomProperties(

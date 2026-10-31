@@ -761,7 +761,17 @@ export function formatDateForDisplay(dateString: string, formatString = "MMM d, 
  * Get current timestamp in local timezone ISO format for consistent timestamp generation
  */
 export function getCurrentTimestamp(): string {
-	const now = new Date();
+	return formatLocalTimestamp(new Date());
+}
+
+/**
+ * Format a file's modification time (`file.stat.mtime`) as a local-timezone ISO timestamp
+ */
+export function formatFileModifiedTime(mtime: number): string {
+	return formatLocalTimestamp(new Date(mtime));
+}
+
+function formatLocalTimestamp(now: Date): string {
 	const tzOffset = -now.getTimezoneOffset();
 	const diff = tzOffset >= 0 ? "+" : "-";
 	const pad = (num: number) => String(Math.abs(num)).padStart(2, "0");
