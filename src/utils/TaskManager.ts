@@ -1259,6 +1259,11 @@ export class TaskManager extends Events {
 		this.removeFilterIndexEntry(path);
 	}
 
+	private hasIndexedFrontmatter(path: string, file: TFile): boolean {
+		if (this.filterIndexesBuilt && this.taskFilterEntries.has(path)) return true;
+		return !!this.app.metadataCache.getFileCache(file)?.frontmatter;
+	}
+
 	updateTaskInfoInCache(path: string, taskInfo: TaskInfo): void {
 		let filterIndexChanged = false;
 		if (!this.isValidFile(path)) {
@@ -1273,8 +1278,7 @@ export class TaskManager extends Events {
 		this.pendingTaskInfoByPath.set(path, {
 			taskInfo: pendingTaskInfo,
 			fileModifiedTime: file instanceof TFile ? file.stat.mtime : undefined,
-			hadMetadata:
-				file instanceof TFile && !!this.app.metadataCache.getFileCache(file)?.frontmatter,
+			hadMetadata: file instanceof TFile && this.hasIndexedFrontmatter(path, file),
 		});
 		const updatedTask =
 			file instanceof TFile ? this.withFileModifiedTime(pendingTaskInfo, file) : taskInfo;
