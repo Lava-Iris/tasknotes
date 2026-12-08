@@ -335,4 +335,18 @@ describe("taskRecurringPlanning", () => {
 			);
 		});
 	});
+
+	it("stores a recurring completion on a content-class note", () => {
+		const plan = buildRecurringTaskCompletePlan({
+			freshTask: createRecurringTask({
+				title: "Film",
+				path: "8_Assets/Media/Film.md",
+			}),
+			targetDate: new Date("2026-05-19T12:00:00.000Z"),
+			maintainDueDateOffsetInRecurring: true,
+		});
+
+		expect(plan.updatedTask.path).toBe("8_Assets/Media/Film.md");
+		expect(plan.updatedTask.complete_instances).toContain("2026-05-19");
+	});
 });
