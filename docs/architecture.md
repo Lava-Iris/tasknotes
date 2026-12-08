@@ -35,9 +35,9 @@ App limits stay on the device that has the apps. The server can record that an u
 
 ## What the plugin changes
 
-The card and create are new behavior on the fork. File-class parsing, the template create command, the migration command, and the launch list are the plugin pieces. Time tracking stays one open entry per note, with no global lock, and a planned end reminds instead of stopping the entry.
+The fork's content-note behavior is pure functions. `readContentClass` reads a class and its `extends` chain. `buildContentCard` and `applyCardEdit` are the card. `createContentNote` writes a note from the class template. `migrateNote` and `migrateVault` rewrite known date and status keys. `planNoteTimer` keeps one open time entry per note, and a planned end stores a reminder on the note. `listExpiresOnDue` and `answerExpiresOnDue` are the launch list. Schedule blocks, skip cost, routines, time-block covers, occurrence completion, reminders, pomodoro, dependencies, and app limits live in `src/services`. The home server writes the same start, stop, expiry check, and time-block check through `applyNoteWrite` and `scanVault`. `foldWorkflows` copies the workflows source into `src/services/workflows` when the license grants copying, and leaves the installed plugin enabled when it does not.
 
-Workflow notes keep their paths. The workflows source is folded into the fork only when its license allows it.
+Workflow notes keep their paths. A folded source keeps its license file beside the copied source.
 
 ## Open
 

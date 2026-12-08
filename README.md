@@ -137,7 +137,7 @@ Screenshots are generated from the Playwright documentation suite (`npm run e2e:
 
 ## Lava-Iris fork
 
-This fork's requirements are in [docs/requirements.md](docs/requirements.md). The architecture is in [docs/architecture.md](docs/architecture.md).
+This fork's requirements are in [docs/requirements.md](docs/requirements.md). The architecture is in [docs/architecture.md](docs/architecture.md). The test contract is in [docs/tests.md](docs/tests.md).
 
 ## Credits
 
