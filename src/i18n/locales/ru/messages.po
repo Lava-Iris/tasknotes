@@ -4236,11 +4236,6 @@ msgctxt "settings.taskProperties.properties.dateCreated.name"
 msgid "Date created"
 msgstr "Дата создания"
 
-#: src/settings/tabs/taskPropertiesTab.ts
-msgctxt "settings.taskProperties.properties.dateModified.name"
-msgid "Date modified"
-msgstr "Дата изменения"
-
 #: src/i18n/messages.ts
 msgctxt "views.basesCalendar.settings.groups.dateNavigation"
 msgid "Date navigation"
@@ -12718,11 +12713,6 @@ msgstr "Длительность таймера"
 msgctxt "settings.integrations.calendarSubscriptions.filenameFormat.options.timestamp"
 msgid "Timestamp"
 msgstr "Временная метка"
-
-#: src/settings/tabs/taskPropertiesTab.ts
-msgctxt "settings.taskProperties.properties.dateModified.description"
-msgid "Timestamp of the last change to the task. Automatically updated when any task property changes."
-msgstr "Метка времени последнего изменения задачи. Автоматически обновляется при изменении любого свойства задачи."
 
 #: src/settings/tabs/taskPropertiesTab.ts
 msgctxt "settings.taskProperties.properties.dateCreated.description"

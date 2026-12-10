@@ -9,11 +9,9 @@ export type TaskMovementUndoChange = {
 /** Capture only fields written by this operation, never a whole-note replacement. */
 export function buildTaskMovementUndo(
 	before: Record<string, unknown>,
-	after: Record<string, unknown>,
-	dateModifiedProperty: string
+	after: Record<string, unknown>
 ): TaskMovementUndoChange[] {
 	return [...new Set([...Object.keys(before), ...Object.keys(after)])]
-		.filter((property) => property !== dateModifiedProperty)
 		.filter(
 			(property) =>
 				Object.prototype.hasOwnProperty.call(before, property) !==

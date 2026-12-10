@@ -4,6 +4,7 @@ import { FieldMapper } from "../../../src/services/FieldMapper";
 import { DEFAULT_FIELD_MAPPING, DEFAULT_SETTINGS } from "../../../src/settings/defaults";
 import { EVENT_TASK_UPDATED, type TaskInfo } from "../../../src/types";
 import { TaskManager } from "../../../src/utils/TaskManager";
+import { formatFileModifiedTime } from "../../../src/utils/dateUtils";
 
 const createMockApp = (): App => new MockApp() as unknown as App;
 
@@ -82,7 +83,7 @@ describe("Issue #1820: API-created task cache fallback", () => {
 		const path = "TaskNotes/Tasks/api-created.md";
 		MockObsidian.createTestFile(
 			path,
-			"---\ntitle: API-created task\ntags:\n  - task\nscheduled: 2026-05-18\ndateModified: 2026-05-18T09:00:00.000Z\n---\n"
+			"---\ntitle: API-created task\ntags:\n  - task\nscheduled: 2026-05-18\n---\n"
 		);
 		app.metadataCache.setCache(path, {
 			frontmatter: {
@@ -91,7 +92,6 @@ describe("Issue #1820: API-created task cache fallback", () => {
 				priority: "normal",
 				tags: ["task"],
 				scheduled: "2026-05-18",
-				dateModified: "2026-05-18T09:00:00.000Z",
 			},
 		});
 
@@ -100,14 +100,12 @@ describe("Issue #1820: API-created task cache fallback", () => {
 			createTask({
 				path,
 				scheduled: "2026-05-20",
-				dateModified: "2026-05-18T09:05:00.000Z",
 			})
 		);
 
 		await expect(manager.getTaskInfo(path)).resolves.toMatchObject({
 			path,
 			scheduled: "2026-05-20",
-			dateModified: "2026-05-18T09:05:00.000Z",
 		});
 	});
 
@@ -115,7 +113,7 @@ describe("Issue #1820: API-created task cache fallback", () => {
 		const path = "TaskNotes/Tasks/api-created.md";
 		MockObsidian.createTestFile(
 			path,
-			"---\ntitle: API-created task\ntags:\n  - task\nscheduled: 2026-05-18\ndateModified: 2026-05-18T09:00:00.000Z\n---\n"
+			"---\ntitle: API-created task\ntags:\n  - task\nscheduled: 2026-05-18\n---\n"
 		);
 		app.metadataCache.setCache(path, {
 			frontmatter: {
@@ -124,7 +122,6 @@ describe("Issue #1820: API-created task cache fallback", () => {
 				priority: "normal",
 				tags: ["task"],
 				scheduled: "2026-05-18",
-				dateModified: "2026-05-18T09:00:00.000Z",
 			},
 		});
 
@@ -133,14 +130,12 @@ describe("Issue #1820: API-created task cache fallback", () => {
 			createTask({
 				path,
 				scheduled: "2026-05-20",
-				dateModified: "2026-05-18T09:05:00.000Z",
 			})
 		);
 
 		expect(manager.getCachedTaskInfoSync(path)).toMatchObject({
 			path,
 			scheduled: "2026-05-20",
-			dateModified: "2026-05-18T09:05:00.000Z",
 		});
 	});
 
@@ -150,7 +145,7 @@ describe("Issue #1820: API-created task cache fallback", () => {
 			const path = "TaskNotes/Tasks/api-created.md";
 			MockObsidian.createTestFile(
 				path,
-				"---\ntitle: API-created task\ntags:\n  - task\nscheduled: 2026-05-20T10:00\ndateModified: 2026-05-18T09:05:00.000Z\n---\n"
+				"---\ntitle: API-created task\ntags:\n  - task\nscheduled: 2026-05-20T10:00\n---\n"
 			);
 			app.metadataCache.setCache(path, {
 				frontmatter: {
@@ -159,7 +154,6 @@ describe("Issue #1820: API-created task cache fallback", () => {
 					priority: "normal",
 					tags: ["task"],
 					scheduled: "2026-05-18",
-					dateModified: "2026-05-18T09:00:00.000Z",
 				},
 			});
 			manager.initialize();
@@ -175,7 +169,6 @@ describe("Issue #1820: API-created task cache fallback", () => {
 				createTask({
 					path,
 					scheduled: "2026-05-20T10:00",
-					dateModified: "2026-05-18T09:05:00.000Z",
 				})
 			);
 
@@ -186,7 +179,6 @@ describe("Issue #1820: API-created task cache fallback", () => {
 					priority: "normal",
 					tags: ["task"],
 					scheduled: "2026-05-18",
-					dateModified: "2026-05-18T09:00:00.000Z",
 				},
 			});
 			jest.advanceTimersByTime(300);
@@ -195,7 +187,6 @@ describe("Issue #1820: API-created task cache fallback", () => {
 			await expect(manager.getTaskInfo(path)).resolves.toMatchObject({
 				path,
 				scheduled: "2026-05-20T10:00",
-				dateModified: "2026-05-18T09:05:00.000Z",
 			});
 			expect(updates[updates.length - 1]).toMatchObject({
 				path,
@@ -204,5 +195,81 @@ describe("Issue #1820: API-created task cache fallback", () => {
 		} finally {
 			jest.useRealTimers();
 		}
+	});
+
+	it("reports the file modification time as dateModified instead of a written timestamp", async () => {
+		const path = "TaskNotes/Tasks/api-created.md";
+		const file = MockObsidian.createTestFile(
+			path,
+			"---\ntitle: API-created task\ntags:\n  - task\ndateModified: 2020-01-01T00:00:00.000Z\n---\n"
+		);
+		app.metadataCache.setCache(path, {
+			frontmatter: {
+				title: "API-created task",
+				status: "open",
+				priority: "normal",
+				tags: ["task"],
+				dateModified: "2020-01-01T00:00:00.000Z",
+			},
+		});
+		const expected = formatFileModifiedTime(file.stat.mtime);
+
+		await expect(manager.getTaskInfo(path)).resolves.toMatchObject({ dateModified: expected });
+
+		manager.updateTaskInfoInCache(
+			path,
+			createTask({ path, scheduled: "2026-05-20", dateModified: "1999-01-01T00:00:00.000Z" })
+		);
+		expect(manager.getCachedTaskInfoSync(path)).toMatchObject({
+			scheduled: "2026-05-20",
+			dateModified: expected,
+		});
+	});
+
+	it("uses native metadata once it carries the just-written fields", async () => {
+		const path = "TaskNotes/Tasks/api-created.md";
+		MockObsidian.createTestFile(path, "---\ntitle: API-created task\ntags:\n  - task\n---\n");
+		const staleFrontmatter = {
+			title: "API-created task",
+			status: "open",
+			priority: "normal",
+			tags: ["task"],
+			scheduled: "2026-05-18",
+		};
+		app.metadataCache.setCache(path, { frontmatter: staleFrontmatter });
+
+		manager.updateTaskInfoInCache(path, createTask({ path, scheduled: "2026-05-20" }));
+		app.metadataCache.setCache(path, {
+			frontmatter: { ...staleFrontmatter, scheduled: "2026-05-20" },
+		});
+		await expect(manager.getTaskInfo(path)).resolves.toMatchObject({ scheduled: "2026-05-20" });
+
+		// The pending copy is gone: a later metadata value is read directly.
+		app.metadataCache.setCache(path, {
+			frontmatter: { ...staleFrontmatter, scheduled: "2026-05-22" },
+		});
+		await expect(manager.getTaskInfo(path)).resolves.toMatchObject({ scheduled: "2026-05-22" });
+	});
+
+	it("uses native metadata after the file changes again following the write", async () => {
+		const path = "TaskNotes/Tasks/api-created.md";
+		const file = MockObsidian.createTestFile(
+			path,
+			"---\ntitle: API-created task\ntags:\n  - task\n---\n"
+		);
+		const frontmatter = {
+			title: "API-created task",
+			status: "open",
+			priority: "normal",
+			tags: ["task"],
+			scheduled: "2026-05-18",
+		};
+		app.metadataCache.setCache(path, { frontmatter });
+
+		manager.updateTaskInfoInCache(path, createTask({ path, scheduled: "2026-05-20" }));
+		file.stat.mtime += 1000;
+		app.metadataCache.setCache(path, { frontmatter: { ...frontmatter, scheduled: "2026-05-25" } });
+
+		await expect(manager.getTaskInfo(path)).resolves.toMatchObject({ scheduled: "2026-05-25" });
 	});
 });

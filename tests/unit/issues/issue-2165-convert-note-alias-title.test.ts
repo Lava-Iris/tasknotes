@@ -61,11 +61,8 @@ describe("Issue #2165: convert current note with mapped alias title", () => {
 		applyTaskUpdateFrontmatterChange({
 			frontmatter,
 			originalTask: createTask(),
-			updates: {
-				dateModified: "2026-07-28T18:31:00Z",
-			},
+			updates: {},
 			recurrenceUpdates: {},
-			dateModified: "2026-07-28T18:31:00Z",
 			fieldMapper,
 			taskIdentification: {
 				method: "tag",
@@ -78,6 +75,7 @@ describe("Issue #2165: convert current note with mapped alias title", () => {
 		});
 
 		expect(frontmatter.aliases).toEqual(["My fancy Task Title", "Secondary Alias"]);
-		expect(frontmatter.dateModified).toBe("2026-07-28T18:31:00Z");
+		expect(frontmatter.tags).toEqual(["task"]);
+		expect(frontmatter).not.toHaveProperty("dateModified");
 	});
 });

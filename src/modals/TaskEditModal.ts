@@ -5,11 +5,7 @@ import { App, Notice, TFile } from "obsidian";
 import TaskNotesPlugin from "../main";
 import { TaskModal } from "./TaskModal";
 import { TaskDependency, TaskInfo } from "../types";
-import {
-	formatDateTimeForDisplay,
-	formatTimestampForDisplay,
-	getCurrentTimestamp,
-} from "../utils/dateUtils";
+import { formatDateTimeForDisplay, formatTimestampForDisplay } from "../utils/dateUtils";
 import { extractTaskInfo, calculateTotalTimeSpent, formatTime } from "../utils/helpers";
 import { stringifyUnknown } from "../utils/stringUtils";
 import { ConfirmationModal, showConfirmationModal } from "./ConfirmationModal";
@@ -454,11 +450,13 @@ export class TaskEditModal extends TaskModal {
 		}
 
 		try {
-			const changes = this.getChanges({ includeConversionWrite: true });
+			const changes = this.getChanges();
 			const hasBlockingChanges =
 				this.pendingBlockingUpdates.added.length > 0 ||
 				this.pendingBlockingUpdates.removed.length > 0;
-			const hasTaskChanges = Object.keys(changes).length > 0;
+			// Saving a converted note writes its task identification even without field changes.
+			const hasTaskChanges =
+				Object.keys(changes).length > 0 || this.isConvertingNoteToTask;
 			const hasSubtaskChanges = this.hasSubtaskChanges();
 
 			if (this.unresolvedBlockingEntries.length > 0 && !hasBlockingChanges) {
@@ -543,7 +541,7 @@ export class TaskEditModal extends TaskModal {
 		}
 	}
 
-	private getChanges(options: { includeConversionWrite?: boolean } = {}): Partial<TaskInfo> {
+	private getChanges(): Partial<TaskInfo> {
 		const result = buildTaskEditChangesFromModalState({
 			app: this.app,
 			task: this.task,
@@ -583,14 +581,6 @@ export class TaskEditModal extends TaskModal {
 
 		this.pendingBlockingUpdates = result.blockingUpdates;
 		this.unresolvedBlockingEntries = result.unresolvedBlockingEntries;
-
-		if (
-			options.includeConversionWrite &&
-			this.isConvertingNoteToTask &&
-			Object.keys(result.changes).length === 0
-		) {
-			result.changes.dateModified = getCurrentTimestamp();
-		}
 
 		return result.changes;
 	}

@@ -16,7 +16,6 @@ import { groupKeyLabel, NONE_GROUP_KEY, TRUE_GROUP_KEY, FALSE_GROUP_KEY } from "
 import { type LinkServices } from "../ui/renderers/linkRenderer";
 import { showConfirmationModal } from "../modals/ConfirmationModal";
 import { VirtualScroller } from "../utils/VirtualScroller";
-import { getCurrentTimestamp } from "../utils/dateUtils";
 import { getProjectDisplayName } from "../utils/linkUtils";
 import { stringifyUnknown } from "../utils/stringUtils";
 import {
@@ -3816,8 +3815,6 @@ export class KanbanView extends BasesViewBase {
 						const statusDerivativePlan = planKanbanStatusDerivativeUpdate({
 							plan: dropPlan,
 							task: this.taskInfoCache.get(path),
-							dateModifiedField: this.plugin.fieldMapper.toUserField("dateModified"),
-							dateModifiedValue: getCurrentTimestamp(),
 						});
 						if (statusDerivativePlan) {
 							this.plugin.taskService.updateCompletedDateInFrontmatter(
@@ -3825,8 +3822,6 @@ export class KanbanView extends BasesViewBase {
 								statusDerivativePlan.statusValue,
 								statusDerivativePlan.isRecurring
 							);
-							fm[statusDerivativePlan.dateModifiedField] =
-								statusDerivativePlan.dateModifiedValue;
 						}
 					});
 
@@ -3865,7 +3860,6 @@ export class KanbanView extends BasesViewBase {
 							const sideEffectPlan = planKanbanDropSideEffect({
 								plan: dropPlan,
 								originalTask,
-								dateModifiedValue: getCurrentTimestamp(),
 								isCompletedStatus: (status) =>
 									this.plugin.statusManager.isCompletedStatus(status),
 							});

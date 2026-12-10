@@ -21,8 +21,7 @@ describe("taskArchivePlanning", () => {
 	it("adds the archive tag and toggles archived state when archiving", () => {
 		const plan = buildTaskArchiveState(
 			createTask({ archived: false, tags: ["task"] }),
-			"archived",
-			"2026-05-19T06:45:00+10:00"
+			"archived"
 		);
 
 		expect(plan.isCurrentlyArchived).toBe(false);
@@ -31,16 +30,15 @@ describe("taskArchivePlanning", () => {
 			expect.objectContaining({
 				archived: true,
 				tags: ["task", "archived"],
-				dateModified: "2026-05-19T06:45:00+10:00",
 			})
 		);
+		expect(plan.updatedTask).not.toHaveProperty("dateModified");
 	});
 
 	it("removes the archive tag and toggles archived state when unarchiving", () => {
 		const plan = buildTaskArchiveState(
 			createTask({ archived: true, tags: ["task", "archived"] }),
-			"archived",
-			"2026-05-19T06:45:00+10:00"
+			"archived"
 		);
 
 		expect(plan.isCurrentlyArchived).toBe(true);
@@ -49,7 +47,7 @@ describe("taskArchivePlanning", () => {
 		expect(plan.updatedTask.tags).toEqual(["task"]);
 	});
 
-	it("updates frontmatter tags and dateModified for archive changes", () => {
+	it("updates frontmatter tags without writing dateModified for archive changes", () => {
 		const frontmatter: Record<string, unknown> = {
 			tags: "task",
 		};
@@ -58,12 +56,10 @@ describe("taskArchivePlanning", () => {
 			frontmatter,
 			archiveTag: "archived",
 			isCurrentlyArchived: false,
-			dateModified: "2026-05-19T06:45:00+10:00",
-			dateModifiedField: "dateModified",
 		});
 
 		expect(frontmatter.tags).toEqual(["task", "archived"]);
-		expect(frontmatter.dateModified).toBe("2026-05-19T06:45:00+10:00");
+		expect(frontmatter).not.toHaveProperty("dateModified");
 	});
 
 	it("removes empty tag frontmatter when unarchiving the last tag", () => {
@@ -75,12 +71,10 @@ describe("taskArchivePlanning", () => {
 			frontmatter,
 			archiveTag: "archived",
 			isCurrentlyArchived: true,
-			dateModified: "2026-05-19T06:45:00+10:00",
-			dateModifiedField: "dateModified",
 		});
 
 		expect(frontmatter).not.toHaveProperty("tags");
-		expect(frontmatter.dateModified).toBe("2026-05-19T06:45:00+10:00");
+		expect(frontmatter).not.toHaveProperty("dateModified");
 	});
 
 	it("builds archive and unarchive move plans from resolved folder templates", () => {

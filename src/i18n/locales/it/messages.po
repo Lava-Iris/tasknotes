@@ -4233,11 +4233,6 @@ msgctxt "settings.taskProperties.properties.dateCreated.name"
 msgid "Date created"
 msgstr "Data di creazione"
 
-#: src/settings/tabs/taskPropertiesTab.ts
-msgctxt "settings.taskProperties.properties.dateModified.name"
-msgid "Date modified"
-msgstr "Data di modifica"
-
 #: src/i18n/messages.ts
 msgctxt "views.basesCalendar.settings.groups.dateNavigation"
 msgid "Date navigation"
@@ -12717,11 +12712,6 @@ msgstr "Durata del timer"
 msgctxt "settings.integrations.calendarSubscriptions.filenameFormat.options.timestamp"
 msgid "Timestamp"
 msgstr "Data e ora"
-
-#: src/settings/tabs/taskPropertiesTab.ts
-msgctxt "settings.taskProperties.properties.dateModified.description"
-msgid "Timestamp of the last change to the task. Automatically updated when any task property changes."
-msgstr "Data e ora dell’ultima modifica all’attività. Viene aggiornata automaticamente quando cambia una proprietà dell’attività."
 
 #: src/settings/tabs/taskPropertiesTab.ts
 msgctxt "settings.taskProperties.properties.dateCreated.description"

@@ -164,7 +164,6 @@ export function buildTaskCreationDataFromCli(
 			status: plugin.settings.defaultTaskStatus,
 			priority: plugin.settings.defaultTaskPriority,
 			dateCreated: now,
-			dateModified: now,
 			creationContext: "api",
 		};
 	}

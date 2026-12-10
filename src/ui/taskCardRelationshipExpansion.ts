@@ -386,7 +386,10 @@ export async function refreshParentTaskSubtasksExpansion(
 	while (attempts < maxAttempts) {
 		try {
 			const cachedTask = await plugin.cacheManager.getTaskInfo(updatedTask.path);
-			if (cachedTask && cachedTask.dateModified === updatedTask.dateModified) {
+			if (
+				cachedTask &&
+				JSON.stringify(cachedTask.projects) === JSON.stringify(updatedTask.projects)
+			) {
 				break;
 			}
 		} catch {

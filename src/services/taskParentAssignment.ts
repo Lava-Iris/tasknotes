@@ -2,7 +2,6 @@ import { getFrontMatterInfo, parseYaml, TFile } from "obsidian";
 import type TaskNotesPlugin from "../main";
 import type { TaskInfo } from "../types";
 import { generateLink, parseLinkToPath } from "../utils/linkUtils";
-import { getCurrentTimestamp } from "../utils/dateUtils";
 import { processVaultFrontMatter } from "./VaultMutationService";
 import { buildTaskMovementUndo, type TaskMovementUndoChange } from "../bases/taskMovementUndo";
 
@@ -155,7 +154,6 @@ export async function assignTaskParent(
 				"",
 				plugin.settings.useFrontmatterMarkdownLinks
 			);
-			const modifiedProperty = plugin.fieldMapper.toUserField("dateModified");
 			let originalTask = task;
 			let updatedTask = task;
 			let undoChanges: TaskMovementUndoChange[] = [];
@@ -176,13 +174,11 @@ export async function assignTaskParent(
 						: [current];
 				originalTask = { ...task, projects: projects as string[] };
 				frontmatter[property] = [...projects, reference];
-				frontmatter[modifiedProperty] = getCurrentTimestamp();
 				updatedTask = {
 					...originalTask,
 					projects: frontmatter[property] as string[],
-					dateModified: getCurrentTimestamp(),
 				};
-				undoChanges = buildTaskMovementUndo(before, frontmatter, modifiedProperty);
+				undoChanges = buildTaskMovementUndo(before, frontmatter);
 			});
 			await plugin.taskService.applyPropertyChangeSideEffects(
 				file,

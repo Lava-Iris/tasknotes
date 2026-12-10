@@ -444,7 +444,7 @@ function getCommonSchemas(): Record<string, unknown> {
 				dateModified: {
 					type: "string",
 					format: "date-time",
-					description: "Last modification timestamp",
+					description: "File modification time of the task note (read-only)",
 				},
 			},
 			required: ["id", "title", "status", "path"],

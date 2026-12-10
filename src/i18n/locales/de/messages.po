@@ -4234,11 +4234,6 @@ msgctxt "settings.taskProperties.properties.dateCreated.name"
 msgid "Date created"
 msgstr "Erstellungsdatum"
 
-#: src/settings/tabs/taskPropertiesTab.ts
-msgctxt "settings.taskProperties.properties.dateModified.name"
-msgid "Date modified"
-msgstr "Änderungsdatum"
-
 #: src/i18n/messages.ts
 msgctxt "views.basesCalendar.settings.groups.dateNavigation"
 msgid "Date navigation"
@@ -12718,11 +12713,6 @@ msgstr "Timerdauer"
 msgctxt "settings.integrations.calendarSubscriptions.filenameFormat.options.timestamp"
 msgid "Timestamp"
 msgstr "Zeitstempel"
-
-#: src/settings/tabs/taskPropertiesTab.ts
-msgctxt "settings.taskProperties.properties.dateModified.description"
-msgid "Timestamp of the last change to the task. Automatically updated when any task property changes."
-msgstr "Zeitstempel der letzten Änderung an der Aufgabe. Wird automatisch aktualisiert, wenn sich eine Aufgabeneigenschaft ändert."
 
 #: src/settings/tabs/taskPropertiesTab.ts
 msgctxt "settings.taskProperties.properties.dateCreated.description"

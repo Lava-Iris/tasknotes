@@ -79,15 +79,11 @@ export type KanbanFrontmatterDropUpdateOptions = {
 export type KanbanStatusDerivativePlan = {
 	statusValue: string;
 	isRecurring: boolean;
-	dateModifiedField: string;
-	dateModifiedValue: string;
 };
 
 export type KanbanStatusDerivativePlanInput = {
 	plan: KanbanTaskDropUpdatePlan;
 	task: Pick<TaskInfo, "recurrence"> | null | undefined;
-	dateModifiedField: string;
-	dateModifiedValue: string;
 };
 
 export type KanbanDropSideEffectPlan = {
@@ -100,7 +96,6 @@ export type KanbanDropSideEffectPlan = {
 export type KanbanDropSideEffectPlanInput = {
 	plan: KanbanTaskDropUpdatePlan;
 	originalTask: TaskInfo | null | undefined;
-	dateModifiedValue: string;
 	isCompletedStatus: (status: string) => boolean;
 };
 
@@ -478,8 +473,6 @@ export function applyKanbanTaskDropFrontmatterPlan(
 export function planKanbanStatusDerivativeUpdate({
 	plan,
 	task,
-	dateModifiedField,
-	dateModifiedValue,
 }: KanbanStatusDerivativePlanInput): KanbanStatusDerivativePlan | null {
 	const statusValue =
 		plan.needsGroupUpdate && plan.groupByTaskProp === "status"
@@ -498,15 +491,12 @@ export function planKanbanStatusDerivativeUpdate({
 		// The NONE_GROUP_KEY column clears status; never evaluate the label as a status value.
 		statusValue: normalizeGroupValue(statusValue) ?? "",
 		isRecurring: !!task?.recurrence,
-		dateModifiedField,
-		dateModifiedValue,
 	};
 }
 
 export function planKanbanDropSideEffect({
 	plan,
 	originalTask,
-	dateModifiedValue,
 	isCompletedStatus,
 }: KanbanDropSideEffectPlanInput): KanbanDropSideEffectPlan | null {
 	if (!plan.changedTaskProp || !originalTask) {
@@ -515,7 +505,7 @@ export function planKanbanDropSideEffect({
 
 	// Apply every changed axis so a diagonal drop (column + swimlane) produces a
 	// complete task snapshot for the cache, events, and local card refresh.
-	const updatedTask: TaskInfo = { ...originalTask, dateModified: dateModifiedValue };
+	const updatedTask: TaskInfo = { ...originalTask };
 	const changedValues = new Map<keyof TaskInfo, unknown>();
 	if (plan.needsGroupUpdate && plan.groupByTaskProp) {
 		const prop = plan.groupByTaskProp as keyof TaskInfo;

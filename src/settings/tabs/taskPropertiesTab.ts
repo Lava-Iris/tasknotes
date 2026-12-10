@@ -210,11 +210,6 @@ export function renderTaskPropertiesTab(
 		translate(msg({ message: "Date created", context: "settings.taskProperties.properties.dateCreated.name" })),
 		translate(msg({ message: "Timestamp when the task was first created. Automatically set and used for sorting by creation order.", context: "settings.taskProperties.properties.dateCreated.description" })));
 
-	// Date Modified Property Card
-	renderMetadataPropertyCard(container, plugin, save, translate, uiData("dateModified", "Editable frontmatter property identifier or filename-template syntax, not a display label"),
-		translate(msg({ message: "Date modified", context: "settings.taskProperties.properties.dateModified.name" })),
-		translate(msg({ message: "Timestamp of the last change to the task. Automatically updated when any task property changes.", context: "settings.taskProperties.properties.dateModified.description" })));
-
 	// Completed Date Property Card
 	renderMetadataPropertyCard(container, plugin, save, translate, uiData("completedDate", "Editable frontmatter property identifier or filename-template syntax, not a display label"),
 		translate(msg({ message: "Completed date", context: "settings.taskProperties.properties.completedDate.name" })),

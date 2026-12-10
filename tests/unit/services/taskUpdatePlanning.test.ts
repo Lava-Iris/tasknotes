@@ -35,7 +35,6 @@ function createFieldMapper(): TaskUpdateFieldMapper {
 			projects: "projects",
 			timeEstimate: "timeEstimate",
 			completedDate: "completedDate",
-			dateModified: "dateModified",
 			recurrence: "recurrence",
 			blockedBy: "blockedBy",
 		};
@@ -55,7 +54,6 @@ function createFieldMapper(): TaskUpdateFieldMapper {
 				projects: taskData.projects,
 				timeEstimate: taskData.timeEstimate,
 				completedDate: taskData.completedDate,
-				dateModified: taskData.dateModified,
 				recurrence: taskData.recurrence,
 				blockedBy: taskData.blockedBy,
 			};
@@ -296,7 +294,6 @@ describe("taskUpdatePlanning", () => {
 				},
 			},
 			recurrenceUpdates: {},
-			dateModified: "2026-05-19T09:00:00.000Z",
 			fieldMapper: createFieldMapper(),
 			taskIdentification: {
 				method: "property",
@@ -314,7 +311,6 @@ describe("taskUpdatePlanning", () => {
 		expect(frontmatter).toMatchObject({
 			status: "done",
 			priority: "normal",
-			dateModified: "2026-05-19T09:00:00.000Z",
 			extra: "kept",
 			isTask: true,
 		});
@@ -329,6 +325,7 @@ describe("taskUpdatePlanning", () => {
 		expect(frontmatter).not.toHaveProperty("blockedBy");
 		expect(frontmatter).not.toHaveProperty("tags");
 		expect(frontmatter).not.toHaveProperty("removeMe");
+		expect(frontmatter).not.toHaveProperty("dateModified");
 		expect(result.finalTags).toEqual([]);
 	});
 
@@ -346,7 +343,6 @@ describe("taskUpdatePlanning", () => {
 			originalTask: createTask(),
 			updates: { contexts: [], blockedBy: [] },
 			recurrenceUpdates: {},
-			dateModified: "2026-05-19T09:00:00.000Z",
 			fieldMapper: createFieldMapper(),
 			taskIdentification: {
 				method: "tag",
@@ -376,7 +372,6 @@ describe("taskUpdatePlanning", () => {
 			originalTask: createTask(),
 			updates: { title: "Renamed" },
 			recurrenceUpdates: {},
-			dateModified: "2026-05-19T09:00:00.000Z",
 			fieldMapper: createFieldMapper(),
 			taskIdentification: {
 				method: "tag",
@@ -396,7 +391,6 @@ describe("taskUpdatePlanning", () => {
 			originalTask: createTask(),
 			updates: { contexts: ["new"] },
 			recurrenceUpdates: {},
-			dateModified: "2026-05-19T09:00:00.000Z",
 			fieldMapper: createFieldMapper(),
 			taskIdentification: {
 				method: "tag",
@@ -417,7 +411,6 @@ describe("taskUpdatePlanning", () => {
 			updates: { status: "done", details: "A\r\nB" },
 			recurrenceUpdates: { scheduled: "2026-05-20" },
 			newPath: "Tasks/renamed.md",
-			dateModified: "2026-05-19T09:00:00.000Z",
 			currentDateString: "2026-05-19",
 			normalizedDetails: "A\nB",
 			finalTags: ["task", "new"],
@@ -428,7 +421,6 @@ describe("taskUpdatePlanning", () => {
 			status: "done",
 			scheduled: "2026-05-20",
 			path: "Tasks/renamed.md",
-			dateModified: "2026-05-19T09:00:00.000Z",
 			completedDate: "2026-05-19",
 			details: "A\nB",
 			tags: ["task", "new"],
@@ -441,7 +433,6 @@ describe("taskUpdatePlanning", () => {
 			updates: { status: "open" },
 			recurrenceUpdates: {},
 			newPath: "Tasks/original.md",
-			dateModified: "2026-05-19T09:00:00.000Z",
 			currentDateString: "2026-05-19",
 			normalizedDetails: null,
 			isCompletedStatus: (status) => status === "done",

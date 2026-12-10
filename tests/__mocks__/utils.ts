@@ -116,6 +116,7 @@ export const sanitizeForFilename = jest.fn().mockImplementation((input: string) 
 
 // Mock for src/utils/dateUtils.ts
 export const getCurrentTimestamp = jest.fn(() => '2025-01-15T10:00:00.000+00:00');
+export const formatFileModifiedTime = jest.fn((mtime: number) => new Date(mtime).toISOString());
 
 export const hasTimeComponent = jest.fn((date: string) => date?.includes('T'));
 
@@ -156,6 +157,7 @@ export default {
   generateUniqueFilename,
   sanitizeForFilename,
   getCurrentTimestamp,
+  formatFileModifiedTime,
   hasTimeComponent,
   getDatePart,
   getTimePart,

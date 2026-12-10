@@ -148,18 +148,17 @@ describe("fresh, serialized parent assignment", () => {
 		expect(applyTaskMovementUndo(contents.get("Source.md")!, result.undoChanges)).toBe(true);
 		expect(contents.get("Source.md")).not.toHaveProperty("projects");
 	});
-	it("uses custom project and modified-date mappings", async () => {
+	it("uses a custom project mapping and writes no modified timestamp", async () => {
 		const { plugin, contents } = fixture();
-		plugin.fieldMapper.toUserField = (key: string) =>
-			key === "projects" ? "owners" : key === "dateModified" ? "modified" : key;
+		plugin.fieldMapper.toUserField = (key: string) => (key === "projects" ? "owners" : key);
 		contents.get("Source.md")!.owners = ["Original"];
 		delete contents.get("Source.md")!.projects;
 		await assignTaskParent(plugin, "Source.md", "Parent.md");
 		expect(contents.get("Source.md")).toMatchObject({
 			owners: ["Original", "[[Parent.md]]"],
-			modified: expect.any(String),
 		});
 		expect(contents.get("Source.md")).not.toHaveProperty("projects");
+		expect(contents.get("Source.md")).not.toHaveProperty("dateModified");
 	});
 	it("tolerates empty frontmatter in an unrelated project ancestor", async () => {
 		const { plugin, contents, app } = fixture();

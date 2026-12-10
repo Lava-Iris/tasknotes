@@ -55,7 +55,6 @@ export interface ApplyTaskUpdateFrontmatterChangeInput {
 	originalTask: TaskInfo;
 	updates: TaskUpdateInput;
 	recurrenceUpdates: Partial<TaskInfo>;
-	dateModified: string;
 	fieldMapper: TaskUpdateFieldMapper;
 	taskIdentification: TaskIdentificationSettings;
 	storeTitleInFilename: boolean;
@@ -76,7 +75,6 @@ export interface BuildUpdatedTaskFromPlanInput {
 	updates: TaskUpdateInput;
 	recurrenceUpdates: Partial<TaskInfo>;
 	newPath: string;
-	dateModified: string;
 	currentDateString: string;
 	normalizedDetails: string | null;
 	finalTags?: string[];
@@ -303,7 +301,6 @@ export function applyTaskUpdateFrontmatterChange({
 	originalTask,
 	updates,
 	recurrenceUpdates,
-	dateModified,
 	fieldMapper,
 	taskIdentification,
 	storeTitleInFilename,
@@ -315,7 +312,6 @@ export function applyTaskUpdateFrontmatterChange({
 		tags: getFrontmatterTags(frontmatter.tags),
 		...updates,
 		...recurrenceUpdates,
-		dateModified,
 	};
 
 	const mappedFrontmatter = fieldMapper.mapToFrontmatter(
@@ -502,7 +498,6 @@ export function buildUpdatedTaskFromPlan({
 	updates,
 	recurrenceUpdates,
 	newPath,
-	dateModified,
 	currentDateString,
 	normalizedDetails,
 	finalTags,
@@ -513,7 +508,6 @@ export function buildUpdatedTaskFromPlan({
 		...updates,
 		...recurrenceUpdates,
 		path: newPath,
-		dateModified,
 	};
 
 	if (finalTags) {

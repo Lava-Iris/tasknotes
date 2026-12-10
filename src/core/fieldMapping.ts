@@ -92,22 +92,39 @@ export function isPropertyForField(
 	return withResolvedMapping(mapping)[internalField] === propertyName;
 }
 
+type ModelFieldMapping = Parameters<typeof modelMapTaskFromFrontmatter>[0];
+
+/**
+ * The shared model still declares a `dateModified` role. TaskNotes never maps it: the model's
+ * patch helpers skip unmapped properties, values it reads for the role are discarded, and
+ * `dateModified` is stripped before writing. A legacy key in a stored mapping is ignored.
+ */
+export function toModelFieldMapping(mapping: FieldMapping): ModelFieldMapping {
+	const { dateModified: _legacyDateModified, ...resolved } = withResolvedMapping(
+		mapping
+	) as ResolvedFieldMapping & { dateModified?: string };
+	return resolved as unknown as ModelFieldMapping;
+}
+
 export function lookupMappingKey(
 	mapping: FieldMapping,
 	frontmatterPropertyName: string
 ): FieldMappingKey | null {
-	return modelLookupMappingKey(withResolvedMapping(mapping), frontmatterPropertyName);
+	return modelLookupMappingKey(
+		toModelFieldMapping(mapping),
+		frontmatterPropertyName
+	) as FieldMappingKey | null;
 }
 
 export function isRecognizedProperty(
 	mapping: FieldMapping,
 	frontmatterPropertyName: string
 ): boolean {
-	return modelIsRecognizedProperty(withResolvedMapping(mapping), frontmatterPropertyName);
+	return modelIsRecognizedProperty(toModelFieldMapping(mapping), frontmatterPropertyName);
 }
 
 export function validateFieldMapping(mapping: FieldMapping): { valid: boolean; errors: string[] } {
-	return modelValidateFieldMapping(withResolvedMapping(mapping));
+	return modelValidateFieldMapping(toModelFieldMapping(mapping));
 }
 
 // Backport model ea97ac46 (consumed by v5 in 02950c14) without taking
@@ -149,7 +166,7 @@ export function mapTaskFromFrontmatter(
 ): Partial<TaskInfo> {
 	const resolved = withResolvedMapping(mapping);
 	const mapped: Partial<TaskInfo> = modelMapTaskFromFrontmatter(
-		resolved,
+		toModelFieldMapping(resolved),
 		normalizeNullableLists(resolved, frontmatter),
 		filePath,
 		storeTitleInFilename,
@@ -163,6 +180,7 @@ export function mapTaskFromFrontmatter(
 	if (originalDate) {
 		mapped.recurrence_original_date = originalDate;
 	}
+	delete mapped.dateModified;
 	return mapped;
 }
 
@@ -174,9 +192,10 @@ export function mapTaskToFrontmatter(
 	userFields: readonly UserMappedField[] = []
 ): Record<string, unknown> {
 	const resolved = withResolvedMapping(mapping);
+	const { dateModified: _fileModifiedTime, ...persistedTaskData } = taskData;
 	const frontmatter = modelMapTaskToFrontmatter(
-		resolved,
-		{ ...taskData, tags: getFrontmatterTags(taskData.tags) },
+		toModelFieldMapping(resolved),
+		{ ...persistedTaskData, tags: getFrontmatterTags(taskData.tags) },
 		taskTag,
 		storeTitleInFilename,
 		userFields

@@ -107,7 +107,6 @@ function complete(task: TaskInfo, target: Date = getRecurringTaskActionDate(task
 	return buildRecurringTaskCompletePlan({
 		freshTask: task,
 		targetDate: target,
-		currentTimestamp: "2026-10-12T08:00:00.000Z",
 		maintainDueDateOffsetInRecurring: false,
 	});
 }
@@ -116,7 +115,6 @@ function skip(task: TaskInfo, target: Date = getRecurringTaskActionDate(task)) {
 	return buildRecurringTaskSkippedPlan({
 		freshTask: task,
 		targetDate: target,
-		currentTimestamp: "2026-10-12T08:00:00.000Z",
 		maintainDueDateOffsetInRecurring: false,
 	});
 }
@@ -455,7 +453,6 @@ describe("issue #2396 completion and skip of a moved occurrence", () => {
 		const fields = {
 			completeInstancesField: "complete_instances",
 			skippedInstancesField: "skipped_instances",
-			dateModifiedField: "dateModified",
 			scheduledField: "scheduled",
 			dueField: "due",
 			recurrenceField: "recurrence",
@@ -490,7 +487,6 @@ describe("issue #2396 completion and skip of a moved occurrence", () => {
 			frontmatter: skipped,
 			skippedField: "skipped_instances",
 			completeField: "complete_instances",
-			dateModifiedField: "dateModified",
 			scheduledField: "scheduled",
 			dueField: "due",
 			recurrenceOriginalDateField: "moved_from",
@@ -620,7 +616,6 @@ describe("issue #2396 buildTaskUpdateRecurrenceUpdates", () => {
 				originalTask: original,
 				updates,
 				recurrenceUpdates,
-				dateModified: "2026-10-12T08:00:00.000Z",
 				fieldMapper,
 				taskIdentification: { method: "tag", tag: "task", propertyName: "", propertyValue: "" },
 				storeTitleInFilename: false,
@@ -1078,7 +1073,7 @@ scheduled: 2027-10-18
 due: 2027-10-20
 recurrence: 'DTSTART:20261018;FREQ=YEARLY'
 complete_instances: ['2026-10-18']
-dateModified: new
+dateModified: old
 ---
 - [ ] Review
 `;
@@ -1090,31 +1085,30 @@ dateModified: new
 		"complete_instances",
 	];
 	const receipt = () =>
-		buildCompletionContentUndo(movedBefore, advancedAfter, properties, "dateModified");
+		buildCompletionContentUndo(movedBefore, advancedAfter, properties);
 
 	it("restores the moved placement and its original-date marker", () => {
-		const restored = restoreCompletionContent(advancedAfter, receipt(), "dateModified", "undo-time");
+		const restored = restoreCompletionContent(advancedAfter, receipt());
 
 		expect(restored).not.toBeNull();
 		expect(readCompletionContent(restored!).frontmatter).toEqual({
 			...readCompletionContent(movedBefore).frontmatter,
-			dateModified: "undo-time",
 		});
 	});
 
 	it("refuses to overwrite a marker added after the completion", () => {
 		const lateMove = advancedAfter.replace(
-			"dateModified: new",
-			"recurrence_original_date: 2027-01-01\ndateModified: new"
+			"dateModified: old",
+			"recurrence_original_date: 2027-01-01\ndateModified: old"
 		);
 
-		expect(restoreCompletionContent(lateMove, receipt(), "dateModified", "undo-time")).toBeNull();
+		expect(restoreCompletionContent(lateMove, receipt())).toBeNull();
 	});
 
 	it("does not add a marker when none existed before the completion", () => {
 		const plainBefore = movedBefore.replace("recurrence_original_date: 2026-10-18\n", "");
-		const undo = buildCompletionContentUndo(plainBefore, advancedAfter, properties, "dateModified");
-		const restored = restoreCompletionContent(advancedAfter, undo, "dateModified", "undo-time");
+		const undo = buildCompletionContentUndo(plainBefore, advancedAfter, properties);
+		const restored = restoreCompletionContent(advancedAfter, undo);
 
 		expect(readCompletionContent(restored!).frontmatter).not.toHaveProperty("recurrence_original_date");
 	});
@@ -1136,7 +1130,7 @@ dateModified: new
 				[markerField]: "2026-10-18",
 				[mapped("completeInstances")]: [],
 				[mapped("skippedInstances")]: [],
-				[mapped("dateModified")]: "old",
+				dateModified: "old",
 			});
 			const parent = {
 				...fieldMapper.mapFromFrontmatter(readCompletionContent(content).frontmatter, PATH),
@@ -1172,7 +1166,6 @@ dateModified: new
 							const plan = buildRecurringTaskCompletePlan({
 								freshTask: original,
 								targetDate: date,
-								currentTimestamp: "now",
 								maintainDueDateOffsetInRecurring: false,
 							});
 							const frontmatter = readCompletionContent(content).frontmatter;
@@ -1180,7 +1173,6 @@ dateModified: new
 								frontmatter,
 								completeInstancesField: mapped("completeInstances"),
 								skippedInstancesField: mapped("skippedInstances"),
-								dateModifiedField: mapped("dateModified"),
 								scheduledField: mapped("scheduled"),
 								dueField: mapped("due"),
 								recurrenceField: mapped("recurrence"),
@@ -1421,7 +1413,6 @@ describe("issue #2396 due span of a moved occurrence", () => {
 		(action === "complete" ? buildRecurringTaskCompletePlan : buildRecurringTaskSkippedPlan)({
 			freshTask: task,
 			targetDate: target,
-			currentTimestamp: "2026-10-12T08:00:00.000Z",
 			maintainDueDateOffsetInRecurring: true,
 		});
 

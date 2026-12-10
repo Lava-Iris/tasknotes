@@ -145,7 +145,6 @@ export class TaskCreationService {
 			const priority = taskData.priority || runtime.settings.defaultTaskPriority;
 			const status = taskData.status || runtime.settings.defaultTaskStatus;
 			const dateCreated = taskData.dateCreated || getCurrentTimestamp();
-			const dateModified = taskData.dateModified || getCurrentTimestamp();
 			const recurrence = taskData.recurrence || undefined;
 			const completedDate = !recurrence
 				? taskData.completedDate ||
@@ -227,7 +226,6 @@ export class TaskCreationService {
 						? taskData.timeEstimate
 						: undefined,
 				dateCreated,
-				dateModified,
 				recurrence,
 				completedDate,
 				recurrence_anchor: taskData.recurrence_anchor || undefined,

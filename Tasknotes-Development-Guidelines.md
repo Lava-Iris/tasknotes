@@ -206,7 +206,7 @@ The UTC Anchor principle is a fundamental architectural decision that ensures ti
         ```
     *   **For comparisons**: Use the provided safe functions that implement UTC anchors: `isSameDateSafe`, `isBeforeDateSafe`, `isOverdueTimeAware`.
     *   **For storage**: Always store dates in YYYY-MM-DD format using `formatDateForStorage()`.
-    *   **For timestamps**: When creating `dateCreated` or `dateModified`, use `getCurrentTimestamp()` for timezone-aware ISO strings.
+    *   **For timestamps**: When creating `dateCreated`, use `getCurrentTimestamp()` for timezone-aware ISO strings. TaskNotes never writes a modified timestamp; `TaskInfo.dateModified` is the file's `stat.mtime`, formatted with `formatFileModifiedTime()`.
     
 *   **Migration Pattern**: When updating existing code:
     ```typescript
@@ -490,7 +490,7 @@ Let's trace the flow of changing a task's priority from a `TaskCard`.
 3.  **Main Plugin (`main.ts`)**: The `updateTaskProperty` method is a convenience wrapper that calls `this.taskService.updateProperty(...)`.
 4.  **Service (`TaskService.ts`)**: The `updateProperty` method is executed.
     a. It finds the `TFile` for the task.
-    b. It uses `app.fileManager.processFrontMatter()` to open the file and update the YAML. It uses the `fieldMapper` to get the correct property name (e.g., it might write `prio: high` instead of `priority: high` if the user configured it that way). It also updates the `dateModified` property.
+    b. It uses `app.fileManager.processFrontMatter()` to open the file and update the YAML. It uses the `fieldMapper` to get the correct property name (e.g., it might write `prio: high` instead of `priority: high` if the user configured it that way).
     c. **Native cache automatically updates** when the file is saved.
     d. The minimal cache detects the native change and **coordinates view updates**.
 5.  **Event Coordination**:

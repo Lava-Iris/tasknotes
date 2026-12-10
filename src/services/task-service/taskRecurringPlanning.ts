@@ -27,14 +27,12 @@ import {
 export interface BuildRecurringTaskCompletePlanInput {
 	freshTask: TaskInfo;
 	targetDate: Date;
-	currentTimestamp: string;
 	maintainDueDateOffsetInRecurring: boolean;
 }
 
 export interface BuildRecurringTaskSkippedPlanInput {
 	freshTask: TaskInfo;
 	targetDate: Date;
-	currentTimestamp: string;
 	maintainDueDateOffsetInRecurring: boolean;
 }
 
@@ -43,7 +41,6 @@ export interface RecurringTaskCompletePlan {
 	targetDate: Date;
 	dateStr: string;
 	newComplete: boolean;
-	dateModified: string;
 	originalRecurrence: unknown;
 }
 
@@ -52,14 +49,12 @@ export interface RecurringTaskSkippedPlan {
 	targetDate: Date;
 	dateStr: string;
 	newSkipped: boolean;
-	dateModified: string;
 }
 
 export interface ApplyRecurringTaskCompleteFrontmatterInput {
 	frontmatter: Record<string, unknown>;
 	completeInstancesField: string;
 	skippedInstancesField: string;
-	dateModifiedField: string;
 	scheduledField: string;
 	dueField: string;
 	recurrenceField: string;
@@ -73,7 +68,6 @@ export interface ApplyRecurringTaskSkippedFrontmatterInput {
 	frontmatter: Record<string, unknown>;
 	skippedField: string;
 	completeField: string;
-	dateModifiedField: string;
 	scheduledField: string;
 	dueField: string;
 	recurrenceOriginalDateField?: string;
@@ -220,7 +214,6 @@ export function getRecurringTaskActionDate(task: TaskInfo, date?: Date): Date {
 export function buildRecurringTaskCompletePlan({
 	freshTask,
 	targetDate,
-	currentTimestamp,
 	maintainDueDateOffsetInRecurring,
 }: BuildRecurringTaskCompletePlanInput): RecurringTaskCompletePlan {
 	if (!freshTask.recurrence) {
@@ -240,10 +233,7 @@ export function buildRecurringTaskCompletePlan({
 	const completeInstances = getStringArray(freshTask.complete_instances);
 	const currentComplete = completeInstances.includes(dateStr);
 	const newComplete = !currentComplete;
-	const updatedTask = {
-		...freshTask,
-		dateModified: currentTimestamp,
-	};
+	const updatedTask = { ...freshTask };
 
 	if (newComplete) {
 		if (!completeInstances.includes(dateStr)) {
@@ -334,7 +324,6 @@ export function buildRecurringTaskCompletePlan({
 		targetDate,
 		dateStr,
 		newComplete,
-		dateModified: currentTimestamp,
 		originalRecurrence: freshTask.recurrence,
 	};
 }
@@ -343,7 +332,6 @@ export function applyRecurringTaskCompleteFrontmatterChange({
 	frontmatter,
 	completeInstancesField,
 	skippedInstancesField,
-	dateModifiedField,
 	scheduledField,
 	dueField,
 	recurrenceField,
@@ -399,13 +387,11 @@ export function applyRecurringTaskCompleteFrontmatterChange({
 		recurrenceOriginalDateField,
 		plan.updatedTask.recurrence_original_date
 	);
-	frontmatter[dateModifiedField] = plan.dateModified;
 }
 
 export function buildRecurringTaskSkippedPlan({
 	freshTask,
 	targetDate,
-	currentTimestamp,
 	maintainDueDateOffsetInRecurring,
 }: BuildRecurringTaskSkippedPlanInput): RecurringTaskSkippedPlan {
 	if (!freshTask.recurrence) {
@@ -418,10 +404,7 @@ export function buildRecurringTaskSkippedPlan({
 	const skippedInstances = getStringArray(freshTask.skipped_instances);
 	const currentlySkipped = skippedInstances.includes(dateStr);
 	const newSkipped = !currentlySkipped;
-	const updatedTask = {
-		...freshTask,
-		dateModified: currentTimestamp,
-	};
+	const updatedTask = { ...freshTask };
 
 	if (newSkipped) {
 		if (!skippedInstances.includes(dateStr)) {
@@ -481,7 +464,6 @@ export function buildRecurringTaskSkippedPlan({
 		targetDate,
 		dateStr,
 		newSkipped,
-		dateModified: currentTimestamp,
 	};
 }
 
@@ -489,7 +471,6 @@ export function applyRecurringTaskSkippedFrontmatterChange({
 	frontmatter,
 	skippedField,
 	completeField,
-	dateModifiedField,
 	scheduledField,
 	dueField,
 	recurrenceOriginalDateField = "recurrence_original_date",
@@ -530,7 +511,6 @@ export function applyRecurringTaskSkippedFrontmatterChange({
 		recurrenceOriginalDateField,
 		plan.updatedTask.recurrence_original_date
 	);
-	frontmatter[dateModifiedField] = plan.dateModified;
 }
 
 function writeOptionalFrontmatterField(

@@ -345,7 +345,6 @@ describe("kanbanDragUtils", () => {
 		const sideEffectPlan = planKanbanDropSideEffect({
 			plan,
 			originalTask: createTask({ status: "open", priority: "low" }),
-			dateModifiedValue: "2026-10-18T10:00:00Z",
 			isCompletedStatus: (status) => status === "done",
 		});
 
@@ -373,7 +372,6 @@ describe("kanbanDragUtils", () => {
 		const sideEffectPlan = planKanbanDropSideEffect({
 			plan,
 			originalTask: createTask({ priority: "low" }),
-			dateModifiedValue: "2026-10-18T10:00:00Z",
 			isCompletedStatus: () => false,
 		});
 
@@ -426,7 +424,6 @@ describe("kanbanDragUtils", () => {
 		const sideEffect = planKanbanDropSideEffect({
 			plan,
 			originalTask: createTask({ priority: "high" }),
-			dateModifiedValue: "2026-10-04T10:00:00Z",
 			isCompletedStatus: () => false,
 		});
 
@@ -453,8 +450,6 @@ describe("kanbanDragUtils", () => {
 			planKanbanStatusDerivativeUpdate({
 				plan,
 				task: createTask(),
-				dateModifiedField: "dateModified",
-				dateModifiedValue: "2026-10-04T10:00:00Z",
 			})?.statusValue
 		).toBe("");
 	});
@@ -526,7 +521,6 @@ describe("kanbanDragUtils", () => {
 		const sideEffectPlan = planKanbanDropSideEffect({
 			plan,
 			originalTask: createTask({ contexts: ["Deep", "Project"] }),
-			dateModifiedValue: "2026-07-16T22:10:00Z",
 			isCompletedStatus: (status) => status === "done",
 		});
 
@@ -553,14 +547,10 @@ describe("kanbanDragUtils", () => {
 			planKanbanStatusDerivativeUpdate({
 				plan,
 				task: createTask({ recurrence: "FREQ=DAILY" }),
-				dateModifiedField: "dateModified",
-				dateModifiedValue: "2026-05-19T08:10:00+10:00",
 			})
 		).toEqual({
 			statusValue: "done",
 			isRecurring: true,
-			dateModifiedField: "dateModified",
-			dateModifiedValue: "2026-05-19T08:10:00+10:00",
 		});
 	});
 
@@ -583,14 +573,10 @@ describe("kanbanDragUtils", () => {
 			planKanbanStatusDerivativeUpdate({
 				plan,
 				task: createTask(),
-				dateModifiedField: "dateModified",
-				dateModifiedValue: "2026-05-19T08:10:00+10:00",
 			})
 		).toEqual({
 			statusValue: "done",
 			isRecurring: false,
-			dateModifiedField: "dateModified",
-			dateModifiedValue: "2026-05-19T08:10:00+10:00",
 		});
 	});
 
@@ -613,8 +599,6 @@ describe("kanbanDragUtils", () => {
 			planKanbanStatusDerivativeUpdate({
 				plan,
 				task: createTask(),
-				dateModifiedField: "dateModified",
-				dateModifiedValue: "2026-05-19T08:10:00+10:00",
 			})
 		).toBeNull();
 	});
@@ -636,7 +620,6 @@ describe("kanbanDragUtils", () => {
 		const sideEffectPlan = planKanbanDropSideEffect({
 			plan,
 			originalTask: createTask({ completedDate: undefined }),
-			dateModifiedValue: "2026-05-19T08:10:00+10:00",
 			isCompletedStatus: (status) => status === "done",
 		});
 
@@ -644,7 +627,7 @@ describe("kanbanDragUtils", () => {
 		expect(sideEffectPlan?.oldPropValue).toBe("open");
 		expect(sideEffectPlan?.newPropValue).toBe("done");
 		expect(sideEffectPlan?.updatedTask.status).toBe("done");
-		expect(sideEffectPlan?.updatedTask.dateModified).toBe("2026-05-19T08:10:00+10:00");
+		expect(sideEffectPlan?.updatedTask).not.toHaveProperty("dateModified");
 		expect(sideEffectPlan?.updatedTask.completedDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 	});
 
@@ -665,7 +648,6 @@ describe("kanbanDragUtils", () => {
 		const sideEffectPlan = planKanbanDropSideEffect({
 			plan,
 			originalTask: createTask({ recurrence: "FREQ=DAILY", completedDate: "2026-05-18" }),
-			dateModifiedValue: "2026-05-19T08:10:00+10:00",
 			isCompletedStatus: (status) => status === "done",
 		});
 

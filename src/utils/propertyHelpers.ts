@@ -104,9 +104,8 @@ export function getAvailableProperties(
 		},
 		{
 			id: "dateModified",
-			label: makeLabel(
-				msg({ message: "Modified date", context: "settings.taskProperties.fieldMapping.fields.dateModified" }),
-				"dateModified"
+			label: plugin.i18n.translate(
+				msg({ message: "Modified date", context: "settings.taskProperties.fieldMapping.fields.dateModified" })
 			),
 		},
 		{

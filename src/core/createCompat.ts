@@ -105,11 +105,6 @@ function applyTimestampDefaults(
 	if (fields[createdField] && !hasValue(frontmatter[createdField])) {
 		frontmatter[createdField] = nowIso;
 	}
-
-	const modifiedField = resolveField(mapping, "dateModified");
-	if (fields[modifiedField] && !hasValue(frontmatter[modifiedField])) {
-		frontmatter[modifiedField] = nowIso;
-	}
 }
 
 function applyFieldDefaults(frontmatter: UnknownRecord, taskType: TaskTypeDefLike | undefined): void {

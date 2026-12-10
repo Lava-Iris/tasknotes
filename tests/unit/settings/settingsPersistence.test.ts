@@ -186,6 +186,21 @@ describe("settings persistence helpers", () => {
 		expect(shouldPersistMigratedSettings).toBe(false);
 	});
 
+	it("drops a saved dateModified field mapping and persists the cleaned settings", () => {
+		const { settings, shouldPersistMigratedSettings } = buildSettingsFromLoadedData({
+			fieldMapping: {
+				...DEFAULT_SETTINGS.fieldMapping,
+				due: "deadline",
+				dateModified: "updated",
+			} as TaskNotesSettings["fieldMapping"],
+		});
+
+		expect(settings.fieldMapping).not.toHaveProperty("dateModified");
+		expect(settings.fieldMapping.due).toBe("deadline");
+		expect(shouldPersistMigratedSettings).toBe(true);
+		expect(buildSettingsDataForSave({}, settings).fieldMapping).not.toHaveProperty("dateModified");
+	});
+
 	it("merges only known settings keys into saved data while preserving other persisted data", () => {
 		const settings = {
 			...DEFAULT_SETTINGS,

@@ -2,7 +2,13 @@ import { TFile, App, Events, EventRef, parseYaml } from "obsidian";
 import { TaskInfo, NoteInfo, EVENT_TASK_UPDATED } from "../types";
 import { FieldMapper } from "../core/FieldMapper";
 import { normalizePriorityConfigValue, normalizeStatusConfigValue } from "../core/fieldMapping";
-import { getTodayString, formatDateForStorage, isBeforeDateSafe, getDatePart } from "./dateUtils";
+import {
+	getTodayString,
+	formatDateForStorage,
+	formatFileModifiedTime,
+	isBeforeDateSafe,
+	getDatePart,
+} from "./dateUtils";
 import { TaskNotesSettings } from "../types/settings";
 import type { DependencyCache } from "./DependencyCache";
 import { isPathInExcludedFolder, parseExcludedFolders } from "./pathExclusions";
@@ -38,6 +44,12 @@ interface TaskFilterIndexEntry {
  * - Event-driven: Listen to Obsidian events and emit change notifications
  * - Keep index updates field-aware so ordinary note edits do not invalidate filter work
  */
+interface PendingTaskInfo {
+	taskInfo: TaskInfo;
+	fileModifiedTime?: number;
+	hadMetadata: boolean;
+}
+
 export class TaskManager extends Events {
 	private app: App;
 	private settings: TaskNotesSettings;
@@ -58,7 +70,7 @@ export class TaskManager extends Events {
 	private readonly DEBOUNCE_DELAY = 300; // 300ms delay after user stops typing
 
 	// Write-through fallback for files TaskNotes just wrote before Obsidian metadata is ready.
-	private pendingTaskInfoByPath = new Map<string, TaskInfo>();
+	private pendingTaskInfoByPath = new Map<string, PendingTaskInfo>();
 
 	// Filter/query indexes, built lazily and maintained incrementally after first use.
 	private filterIndexesBuilt = false;
@@ -170,17 +182,8 @@ export class TaskManager extends Events {
 		if (cache && typeof cache === "object" && "frontmatter" in cache) {
 			const frontmatter = (cache as { frontmatter?: unknown }).frontmatter;
 			if (frontmatter && this.isTaskFile(frontmatter)) {
-				const metadataTaskInfo = this.extractTaskInfoFromNative(file.path, frontmatter);
-				const pendingTaskInfo = this.getPendingTaskInfo(file.path);
-				if (
-					pendingTaskInfo &&
-					this.shouldUsePendingTaskInfo(pendingTaskInfo, metadataTaskInfo)
-				) {
-					updatedTask = pendingTaskInfo;
-				} else {
-					this.pendingTaskInfoByPath.delete(file.path);
-					updatedTask = metadataTaskInfo;
-				}
+				const metadataTaskInfo = this.extractTaskInfoFromNative(file, frontmatter);
+				updatedTask = this.resolvePendingTaskInfo(file, metadataTaskInfo) ?? metadataTaskInfo;
 			} else {
 				this.pendingTaskInfoByPath.delete(file.path);
 			}
@@ -223,13 +226,12 @@ export class TaskManager extends Events {
 	 * Handle file rename
 	 */
 	private handleFileRenamed(file: TFile, oldPath: string): void {
-		const pendingTaskInfo = this.pendingTaskInfoByPath.get(oldPath);
-		if (pendingTaskInfo) {
+		const pending = this.pendingTaskInfoByPath.get(oldPath);
+		if (pending) {
 			this.pendingTaskInfoByPath.delete(oldPath);
 			this.pendingTaskInfoByPath.set(file.path, {
-				...pendingTaskInfo,
-				id: file.path,
-				path: file.path,
+				...pending,
+				taskInfo: { ...pending.taskInfo, id: file.path, path: file.path },
 			});
 		}
 
@@ -262,9 +264,9 @@ export class TaskManager extends Events {
 		const file = this.app.vault.getAbstractFileByPath(path);
 		if (!(file instanceof TFile)) return null;
 
-		const pendingTaskInfo = this.getPendingTaskInfo(path);
 		const metadata = this.app.metadataCache.getFileCache(file);
 		if (!metadata?.frontmatter) {
+			const pendingTaskInfo = this.resolvePendingTaskInfo(file, null);
 			if (pendingTaskInfo) {
 				return pendingTaskInfo;
 			}
@@ -277,52 +279,68 @@ export class TaskManager extends Events {
 			const frontmatter = await this.readFrontmatterFromFile(file);
 			if (!frontmatter || !this.isTaskFile(frontmatter)) return null;
 
-			return this.extractTaskInfoFromNative(path, frontmatter);
+			return this.extractTaskInfoFromNative(file, frontmatter);
 		}
 
 		const metadataTaskInfo = this.isTaskFile(metadata.frontmatter)
-			? this.extractTaskInfoFromNative(path, metadata.frontmatter)
+			? this.extractTaskInfoFromNative(file, metadata.frontmatter)
 			: null;
+		return this.resolvePendingTaskInfo(file, metadataTaskInfo) ?? metadataTaskInfo;
+	}
 
-		if (pendingTaskInfo && this.shouldUsePendingTaskInfo(pendingTaskInfo, metadataTaskInfo)) {
-			return pendingTaskInfo;
+	/**
+	 * The task TaskNotes just wrote, until the metadata cache has caught up with that write.
+	 * Returns null (and forgets the pending task) once the metadata should be used instead.
+	 */
+	private resolvePendingTaskInfo(file: TFile, metadataTaskInfo: TaskInfo | null): TaskInfo | null {
+		const pending = this.pendingTaskInfoByPath.get(file.path);
+		if (!pending) return null;
+
+		if (metadataTaskInfo && this.hasMetadataCaughtUp(pending, file, metadataTaskInfo)) {
+			this.pendingTaskInfoByPath.delete(file.path);
+			return null;
 		}
 
-		this.pendingTaskInfoByPath.delete(path);
-
-		return metadataTaskInfo;
+		return this.withFileModifiedTime(pending.taskInfo, file);
 	}
 
-	private getPendingTaskInfo(path: string): TaskInfo | null {
-		const taskInfo = this.pendingTaskInfoByPath.get(path);
-		if (!taskInfo) return null;
-
-		return {
-			...taskInfo,
-			id: taskInfo.id ?? path,
-			path,
-		};
-	}
-
-	private shouldUsePendingTaskInfo(
-		pendingTaskInfo: TaskInfo,
-		metadataTaskInfo: TaskInfo | null
+	private hasMetadataCaughtUp(
+		pending: PendingTaskInfo,
+		file: TFile,
+		metadataTaskInfo: TaskInfo
 	): boolean {
-		if (!metadataTaskInfo) {
+		// Metadata that appeared after an unindexed write, or a later change to the file,
+		// supersedes the pending task. Otherwise wait until it carries the written fields.
+		if (!pending.hadMetadata || pending.fileModifiedTime !== file.stat.mtime) {
 			return true;
 		}
+		return (
+			this.getPersistedSignature(pending.taskInfo) ===
+			this.getPersistedSignature(metadataTaskInfo)
+		);
+	}
 
-		if (pendingTaskInfo.dateModified) {
-			return metadataTaskInfo.dateModified !== pendingTaskInfo.dateModified;
-		}
+	private getPersistedSignature(taskInfo: TaskInfo): string {
+		return JSON.stringify(
+			this.fieldMapper?.mapToFrontmatter(taskInfo, undefined, this.storeTitleInFilename) ??
+				{}
+		);
+	}
 
-		return false;
+	private withFileModifiedTime(taskInfo: TaskInfo, file: TFile): TaskInfo {
+		return {
+			...taskInfo,
+			id: taskInfo.id ?? file.path,
+			path: file.path,
+			dateModified: formatFileModifiedTime(file.stat.mtime),
+		};
 	}
 
 	/**
 	 * Extract task info from native frontmatter
 	 */
-	private extractTaskInfoFromNative(path: string, frontmatter: unknown): TaskInfo | null {
+	private extractTaskInfoFromNative(file: TFile, frontmatter: unknown): TaskInfo | null {
+		const path = file.path;
 		if (!frontmatter || !this.fieldMapper) return null;
 
 		// Validate that the file is actually a task
@@ -351,6 +369,7 @@ export class TaskManager extends Events {
 			return buildTaskInfoFromMappedTask({
 				path,
 				mappedTask,
+				fileModifiedTime: file.stat.mtime,
 				defaultTaskStatus: this.settings.defaultTaskStatus,
 				isBlocked,
 				blockingTasks,
@@ -951,21 +970,12 @@ export class TaskManager extends Events {
 		const file = this.app.vault.getAbstractFileByPath(path);
 		if (!(file instanceof TFile)) return null;
 
-		const pendingTaskInfo = this.getPendingTaskInfo(path);
 		const metadata = this.app.metadataCache.getFileCache(file);
-		if (!metadata?.frontmatter) {
-			return pendingTaskInfo;
-		}
-
-		const metadataTaskInfo = this.isTaskFile(metadata.frontmatter)
-			? this.extractTaskInfoFromNative(path, metadata.frontmatter)
-			: null;
-		if (pendingTaskInfo && this.shouldUsePendingTaskInfo(pendingTaskInfo, metadataTaskInfo)) {
-			return pendingTaskInfo;
-		}
-
-		this.pendingTaskInfoByPath.delete(path);
-		return metadataTaskInfo;
+		const metadataTaskInfo =
+			metadata?.frontmatter && this.isTaskFile(metadata.frontmatter)
+				? this.extractTaskInfoFromNative(file, metadata.frontmatter)
+				: null;
+		return this.resolvePendingTaskInfo(file, metadataTaskInfo) ?? metadataTaskInfo;
 	}
 
 	private async readFrontmatterFromFile(file: TFile): Promise<Record<string, unknown> | null> {
@@ -1249,6 +1259,11 @@ export class TaskManager extends Events {
 		this.removeFilterIndexEntry(path);
 	}
 
+	private hasIndexedFrontmatter(path: string, file: TFile): boolean {
+		if (this.filterIndexesBuilt && this.taskFilterEntries.has(path)) return true;
+		return !!this.app.metadataCache.getFileCache(file)?.frontmatter;
+	}
+
 	updateTaskInfoInCache(path: string, taskInfo: TaskInfo): void {
 		let filterIndexChanged = false;
 		if (!this.isValidFile(path)) {
@@ -1258,12 +1273,16 @@ export class TaskManager extends Events {
 			return;
 		}
 
+		const file = this.app.vault.getAbstractFileByPath(path);
+		const pendingTaskInfo = { ...taskInfo, id: taskInfo.id ?? path, path };
 		this.pendingTaskInfoByPath.set(path, {
-			...taskInfo,
-			id: taskInfo.id ?? path,
-			path,
+			taskInfo: pendingTaskInfo,
+			fileModifiedTime: file instanceof TFile ? file.stat.mtime : undefined,
+			hadMetadata: file instanceof TFile && this.hasIndexedFrontmatter(path, file),
 		});
-		filterIndexChanged = this.updateFilterIndexesFromTaskInfo(path, taskInfo);
-		this.trigger("file-updated", { path, updatedTask: taskInfo, filterIndexChanged });
+		const updatedTask =
+			file instanceof TFile ? this.withFileModifiedTime(pendingTaskInfo, file) : taskInfo;
+		filterIndexChanged = this.updateFilterIndexesFromTaskInfo(path, updatedTask);
+		this.trigger("file-updated", { path, updatedTask, filterIndexChanged });
 	}
 }

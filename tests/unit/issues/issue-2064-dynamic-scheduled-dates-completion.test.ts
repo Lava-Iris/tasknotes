@@ -58,7 +58,6 @@ describe("dynamic scheduled dates — shifted scheduled date on completion", () 
 				complete_instances: ["2026-04-01"],
 			}),
 			targetDate: new Date("2026-07-03T00:00:00.000Z"),
-			currentTimestamp: "2026-07-03T00:00:00.000Z",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -77,7 +76,6 @@ describe("dynamic scheduled dates — shifted scheduled date on completion", () 
 				complete_instances: ["2026-04-01"],
 			}),
 			targetDate: new Date("2026-07-03T00:00:00.000Z"),
-			currentTimestamp: "2026-07-03T00:00:00.000Z",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -95,7 +93,6 @@ describe("dynamic scheduled dates — shifted scheduled date on completion", () 
 				complete_instances: ["2026-04-01"],
 			}),
 			targetDate: new Date("2026-07-03T00:00:00.000Z"),
-			currentTimestamp: "2026-07-03T00:00:00.000Z",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -111,7 +108,6 @@ describe("dynamic scheduled dates — shifted scheduled date on completion", () 
 				complete_instances: ["2026-04-01"],
 			}),
 			targetDate: new Date("2026-07-01T00:00:00.000Z"),
-			currentTimestamp: "2026-07-01T00:00:00.000Z",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -137,7 +133,6 @@ describe("dynamic scheduled dates — future-dated task completes to correct cyc
 				complete_instances: [],
 			}),
 			targetDate: new Date("2027-04-03T00:00:00.000Z"),
-			currentTimestamp: "2027-04-03T00:00:00.000Z",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -166,7 +161,6 @@ describe("dynamic scheduled dates — all past occurrences already completed", (
 				complete_instances: ["2027-04-01", "2027-07-01", "2027-10-01", "2028-01-01"],
 			}),
 			targetDate: new Date("2028-03-01T00:00:00.000Z"),
-			currentTimestamp: "2028-03-01T00:00:00.000Z",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -198,7 +192,6 @@ describe("dynamic scheduled dates — skipped instance uses recurrence date", ()
 				complete_instances: ["2026-04-01"],
 			}),
 			targetDate: new Date("2026-07-03T00:00:00.000Z"),
-			currentTimestamp: "2026-07-03T00:00:00.000Z",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -220,7 +213,6 @@ describe("dynamic scheduled dates — skipped instance uses recurrence date", ()
 				googleCalendarExceptionOriginalScheduled: "2026-04-13",
 			}),
 			targetDate: new Date("2026-04-15T00:00:00.000Z"),
-			currentTimestamp: "2026-04-15T00:00:00.000Z",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -242,7 +234,6 @@ describe("dynamic scheduled dates — recurrence identity edge cases", () => {
 				complete_instances: ["2026-04-01"],
 			}),
 			targetDate: new Date("2026-07-03T00:00:00.000Z"),
-			currentTimestamp: "2026-07-03T00:00:00.000Z",
 			maintainDueDateOffsetInRecurring: true,
 		});
 
@@ -258,7 +249,6 @@ describe("dynamic scheduled dates — recurrence identity edge cases", () => {
 				scheduled: "2026-06-01",
 			}),
 			targetDate: new Date("2026-06-01T00:00:00.000Z"),
-			currentTimestamp: "2026-06-01T00:00:00.000Z",
 			maintainDueDateOffsetInRecurring: true,
 		});
 

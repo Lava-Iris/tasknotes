@@ -72,7 +72,6 @@ export function buildTaskCreationData(input: TaskCreationDataInput): TaskCreatio
 		reminders: input.reminders.length > 0 ? input.reminders : undefined,
 		creationContext: input.creationContext || "manual-creation",
 		dateCreated: now,
-		dateModified: now,
 		customFrontmatter: buildCustomFrontmatter(input.userFields),
 	};
 
